@@ -1,1 +1,1 @@
-$file:/workspace/ruhb-ui3/pages-push/assets/arrow-right-ro_JPciZ.js
+import{L as e}from"./index-TSqdL_LJ.js";var t={name:`arrow-right`,size:24,node:[[`path`,{d:`M5 12h14`,key:`1ays0h`}],[`path`,{d:`m12 5 7 7-7 7`,key:`xquz4c`}]]};t.node;var n=e(t);export{n as t};

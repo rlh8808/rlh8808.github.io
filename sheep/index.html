@@ -627,6 +627,8 @@ td.num, th.num {
   color: #5c4514;
 }
 .choice { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.steps { margin: 0; padding-inline-start: 1.2rem; display: flex; flex-direction: column; gap: 6px; }
+.steps a { color: var(--green); font-weight: 800; }
 .flip-x { transform: scaleX(-1); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -790,7 +792,7 @@ async function derivePasscode(password, salt, iterations = PBKDF2_ITERATIONS) {
 }
 
 
-const ICONS = {"layout-dashboard":[["rect",{"width":"7","height":"9","x":"3","y":"3","rx":"1"}],["rect",{"width":"7","height":"5","x":"14","y":"3","rx":"1"}],["rect",{"width":"7","height":"9","x":"14","y":"12","rx":"1"}],["rect",{"width":"7","height":"5","x":"3","y":"16","rx":"1"}]],"clipboard-list":[["rect",{"width":"8","height":"4","x":"8","y":"2","rx":"1","ry":"1"}],["path",{"d":"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"}],["path",{"d":"M12 11h4"}],["path",{"d":"M12 16h4"}],["path",{"d":"M8 11h.01"}],["path",{"d":"M8 16h.01"}]],"plus":[["path",{"d":"M5 12h14"}],["path",{"d":"M12 5v14"}]],"log-out":[["path",{"d":"m16 17 5-5-5-5"}],["path",{"d":"M21 12H9"}],["path",{"d":"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"}]],"key-round":[["path",{"d":"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"}],["circle",{"cx":"16.5","cy":"7.5","r":".5","fill":"currentColor"}]],"download":[["path",{"d":"M12 15V3"}],["path",{"d":"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"}],["path",{"d":"m7 10 5 5 5-5"}]],"pencil":[["path",{"d":"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"}],["path",{"d":"m15 5 4 4"}]],"trash-2":[["path",{"d":"M10 11v6"}],["path",{"d":"M14 11v6"}],["path",{"d":"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"}],["path",{"d":"M3 6h18"}],["path",{"d":"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"}]],"trending-up":[["path",{"d":"M16 7h6v6"}],["path",{"d":"m22 7-8.5 8.5-5-5L2 17"}]],"wallet":[["path",{"d":"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"}],["path",{"d":"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"}]],"hand-coins":[["path",{"d":"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"}],["path",{"d":"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"}],["path",{"d":"m2 16 6 6"}],["circle",{"cx":"16","cy":"9","r":"2.9"}],["circle",{"cx":"6","cy":"5","r":"3"}]],"scale":[["path",{"d":"M12 3v18"}],["path",{"d":"m19 8 3 8a5 5 0 0 1-6 0zV7"}],["path",{"d":"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"}],["path",{"d":"m5 8 3 8a5 5 0 0 1-6 0zV7"}],["path",{"d":"M7 21h10"}]],"arrow-down-to-line":[["path",{"d":"M12 17V3"}],["path",{"d":"m6 11 6 6 6-6"}],["path",{"d":"M19 21H5"}]],"arrow-up-from-line":[["path",{"d":"m18 9-6-6-6 6"}],["path",{"d":"M12 3v14"}],["path",{"d":"M5 21h14"}]],"eye":[["path",{"d":"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"}],["circle",{"cx":"12","cy":"12","r":"3"}]],"eye-off":[["path",{"d":"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"}],["path",{"d":"M14.084 14.158a3 3 0 0 1-4.242-4.242"}],["path",{"d":"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"}],["path",{"d":"m2 2 20 20"}]],"x":[["path",{"d":"M18 6 6 18"}],["path",{"d":"m6 6 12 12"}]],"share-2":[["circle",{"cx":"18","cy":"5","r":"3"}],["circle",{"cx":"6","cy":"12","r":"3"}],["circle",{"cx":"18","cy":"19","r":"3"}],["line",{"x1":"8.59","x2":"15.42","y1":"13.51","y2":"17.49"}],["line",{"x1":"15.41","x2":"8.59","y1":"6.51","y2":"10.49"}]],"upload":[["path",{"d":"M12 3v12"}],["path",{"d":"m17 8-5-5-5 5"}],["path",{"d":"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"}]]};
+const ICONS = {"layout-dashboard":[["rect",{"width":"7","height":"9","x":"3","y":"3","rx":"1"}],["rect",{"width":"7","height":"5","x":"14","y":"3","rx":"1"}],["rect",{"width":"7","height":"9","x":"14","y":"12","rx":"1"}],["rect",{"width":"7","height":"5","x":"3","y":"16","rx":"1"}]],"clipboard-list":[["rect",{"width":"8","height":"4","x":"8","y":"2","rx":"1","ry":"1"}],["path",{"d":"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"}],["path",{"d":"M12 11h4"}],["path",{"d":"M12 16h4"}],["path",{"d":"M8 11h.01"}],["path",{"d":"M8 16h.01"}]],"plus":[["path",{"d":"M5 12h14"}],["path",{"d":"M12 5v14"}]],"log-out":[["path",{"d":"m16 17 5-5-5-5"}],["path",{"d":"M21 12H9"}],["path",{"d":"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"}]],"key-round":[["path",{"d":"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"}],["circle",{"cx":"16.5","cy":"7.5","r":".5","fill":"currentColor"}]],"download":[["path",{"d":"M12 15V3"}],["path",{"d":"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"}],["path",{"d":"m7 10 5 5 5-5"}]],"pencil":[["path",{"d":"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"}],["path",{"d":"m15 5 4 4"}]],"trash-2":[["path",{"d":"M10 11v6"}],["path",{"d":"M14 11v6"}],["path",{"d":"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"}],["path",{"d":"M3 6h18"}],["path",{"d":"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"}]],"trending-up":[["path",{"d":"M16 7h6v6"}],["path",{"d":"m22 7-8.5 8.5-5-5L2 17"}]],"wallet":[["path",{"d":"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"}],["path",{"d":"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"}]],"hand-coins":[["path",{"d":"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"}],["path",{"d":"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"}],["path",{"d":"m2 16 6 6"}],["circle",{"cx":"16","cy":"9","r":"2.9"}],["circle",{"cx":"6","cy":"5","r":"3"}]],"scale":[["path",{"d":"M12 3v18"}],["path",{"d":"m19 8 3 8a5 5 0 0 1-6 0zV7"}],["path",{"d":"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"}],["path",{"d":"m5 8 3 8a5 5 0 0 1-6 0zV7"}],["path",{"d":"M7 21h10"}]],"arrow-down-to-line":[["path",{"d":"M12 17V3"}],["path",{"d":"m6 11 6 6 6-6"}],["path",{"d":"M19 21H5"}]],"arrow-up-from-line":[["path",{"d":"m18 9-6-6-6 6"}],["path",{"d":"M12 3v14"}],["path",{"d":"M5 21h14"}]],"eye":[["path",{"d":"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"}],["circle",{"cx":"12","cy":"12","r":"3"}]],"eye-off":[["path",{"d":"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"}],["path",{"d":"M14.084 14.158a3 3 0 0 1-4.242-4.242"}],["path",{"d":"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"}],["path",{"d":"m2 2 20 20"}]],"x":[["path",{"d":"M18 6 6 18"}],["path",{"d":"m6 6 12 12"}]],"share-2":[["circle",{"cx":"18","cy":"5","r":"3"}],["circle",{"cx":"6","cy":"12","r":"3"}],["circle",{"cx":"18","cy":"19","r":"3"}],["line",{"x1":"8.59","x2":"15.42","y1":"13.51","y2":"17.49"}],["line",{"x1":"15.41","x2":"8.59","y1":"6.51","y2":"10.49"}]],"upload":[["path",{"d":"M12 3v12"}],["path",{"d":"m17 8-5-5-5 5"}],["path",{"d":"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"}]],"cloud":[["path",{"d":"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9"}]],"cloud-upload":[["path",{"d":"M12 13v8"}],["path",{"d":"M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742"}],["path",{"d":"m9 16 3-3 3 3"}]]};
 const DEFAULTS = ["طلي", "رخل", "تيس", "جفرة"];
 const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -814,6 +816,14 @@ const state = {
   busy: false,
   error: "",
   lastBackupAt: null,
+  lastCloudAt: null,
+  cloudStatus: "idle",
+  cloudError: "",
+  cloudLinked: false,
+  cloudForm: { owner: "rlh8808", repo: "sheep-backups", branch: "main", tokenInput: "" },
+  cloudFiles: [],
+  cloudPick: "backup/latest.json",
+  restoreHint: "",
   restorePayload: null,
   clearWord: "",
   change: { current: "", next: "", confirm: "" },
@@ -927,7 +937,7 @@ function esc(value) {
     "<": "\u0026lt;",
     ">": "\u0026gt;",
     '"': "\u0026quot;",
-    "'": "&#39;",
+    "'": "\u0026#39;",
   }[ch]));
 }
 
@@ -1081,6 +1091,7 @@ async function reloadData() {
     return a.date < b.date ? 1 : -1;
   });
   state.lastBackupAt = (await kvGet("lastBackupAt")) || null;
+  state.lastCloudAt = (await kvGet("lastCloudAt")) || null;
 }
 
 async function askPersist() {
@@ -1126,10 +1137,15 @@ function totalsOf(list) {
   );
 }
 
+function latestBackupTime() {
+  return Math.max(state.lastBackupAt || 0, state.lastCloudAt || 0);
+}
+
 function needsBackup() {
   if (!state.transactions.length) return false;
-  if (!state.lastBackupAt) return true;
-  return Date.now() - state.lastBackupAt > WEEK_MS;
+  const latest = latestBackupTime();
+  if (!latest) return true;
+  return Date.now() - latest > WEEK_MS;
 }
 
 function flash(text, isError = false) {
@@ -1214,12 +1230,15 @@ function appHtml() {
     <div class="backup-row">
       <button class="btn primary" type="button" data-action="backup">${icon("share-2")} نسخة احتياطية</button>
       <button class="btn ghost" type="button" data-action="pick-restore">${icon("upload")} استرجاع</button>
+      <button class="btn ghost" type="button" data-action="open-cloud">${icon("cloud")} السحابة</button>
+      <button class="btn ghost" type="button" data-action="sync-cloud">${icon("cloud-upload")} نسخ للسحابة الحين</button>
       <button class="btn ghost" type="button" data-action="csv">${icon("download")} CSV</button>
       <button class="btn ghost" type="button" data-action="xlsx">${icon("download")} تصدير إكسل</button>
       <input id="restore-file" type="file" accept="application/json,.json" hidden>
     </div>
+    ${cloudStatusHtml()}
     ${state.banner ? `<div class="banner${state.bannerError ? " error" : ""}">${esc(state.banner)}</div>` : ""}
-    <main>${state.tab === "dashboard" ? dashboardHtml() : state.tab === "records" ? recordsHtml() : formHtml()}</main>
+    <main>${state.tab === "dashboard" ? dashboardHtml() : state.tab === "records" ? recordsHtml() : state.tab === "cloud" ? cloudHtml() : formHtml()}</main>
     <nav class="bottom-nav" aria-label="أقسام الدفتر">${tabs.map(([id, label, name]) => `<button type="button" data-action="tab" data-tab="${id}" class="${state.tab === id ? "active" : ""}">${icon(name)} ${label}</button>`).join("")}</nav>
     ${modalHtml()}
   </div>`;
@@ -1246,7 +1265,7 @@ function dashboardHtml() {
   const recent = state.transactions.slice(0, 6);
   return `<div class="stack">
     <div class="page-head"><div><h1>لوحة التشغيل</h1><p class="note">ملخص الدفتر على هذا الجهاز</p></div></div>
-    ${needsBackup() ? `<p class="reminder">ما أخذت نسخة احتياطية من ٧ أيام. احفظ الملف وارسِله لنفسك على الواتساب، عشان الدفتر ما يضيع إذا انمسح المتصفح.</p>` : ""}
+    ${needsBackup() ? `<p class="reminder">ما أخذت نسخة احتياطية من ٧ أيام، لا ملف ولا سحابة. احفظ الملف أو انسخ للسحابة عشان الدفتر ما يضيع إذا انمسح المتصفح.</p>` : ""}
     <section class="stats">
       ${stat("إجمالي المبيعات", formatMoney(totals.revenue), "trending-up", "blob-green")}
       ${stat("الشراء والمصروفات", formatMoney(totals.expenses), "wallet", "blob-red")}
@@ -1361,9 +1380,13 @@ function modalHtml() {
       <button class="btn primary" type="submit" ${state.busy ? "disabled" : ""}>${state.busy ? "جارٍ الحفظ…" : "حفظ الرمز الجديد"}</button>
     </form>`);
   }
+  if (state.modal === "cloud-pick") {
+    const options = state.cloudFiles.map((file) => `<option value="${esc(file.path)}" ${state.cloudPick === file.path ? "selected" : ""}>${esc(file.name === "latest.json" ? "آخر نسخة" : file.name)}</option>`).join("");
+    return modalShell("استرجاع من السحابة", `<label class="field">النسخة<select id="cloud-pick">${options}</select></label><div class="modal-actions"><button class="btn ghost" type="button" data-action="close-modal">إلغاء</button><button class="btn primary" type="button" data-action="use-cloud-file" ${state.busy ? "disabled" : ""}>متابعة</button></div>`);
+  }
   if (state.modal === "restore" && state.restorePayload) {
     const count = state.restorePayload.transactions.length;
-    return modalShell("استرجاع النسخة", `<p>في الملف ${formatCount(count)} عملية. الدمج يضيف الجديد على الدفتر. الاستبدال يمسح العمليات الحالية ويحط مكانها اللي في الملف.</p><div class="choice"><button class="btn primary" type="button" data-action="do-restore" data-mode="merge">دمج مع الموجود</button><button class="btn danger" type="button" data-action="do-restore" data-mode="replace">استبدال الدفتر</button><button class="btn ghost" type="button" data-action="close-modal">إلغاء</button></div>`);
+    return modalShell("استرجاع النسخة", `${state.restoreHint ? `<p>${esc(state.restoreHint)}</p>` : ""}<p>في الملف ${formatCount(count)} عملية. الدمج يضيف الجديد على الدفتر. الاستبدال يمسح العمليات الحالية ويحط مكانها اللي في الملف.</p><div class="choice"><button class="btn primary" type="button" data-action="do-restore" data-mode="merge">دمج مع الموجود</button><button class="btn danger" type="button" data-action="do-restore" data-mode="replace">استبدال الدفتر</button><button class="btn ghost" type="button" data-action="close-modal">إلغاء</button></div>`);
   }
   return "";
 }
@@ -1619,9 +1642,11 @@ async function applyRestore(mode) {
     await reloadData();
     state.modal = null;
     state.restorePayload = null;
+    state.restoreHint = "";
     state.busy = false;
     state.tab = "records";
     flash(mode === "replace" ? "تم استبدال الدفتر بالنسخة." : "تم دمج النسخة مع الدفتر.");
+    scheduleCloudSync();
   } catch {
     state.busy = false;
     flash("تعذر استرجاع النسخة.", true);
@@ -1694,6 +1719,7 @@ async function saveTransaction() {
   state.tab = "records";
   state.error = "";
   flash(edited ? "تم تعديل العملية." : "تم حفظ العملية.");
+  scheduleCloudSync();
 }
 
 async function submitAuth() {
@@ -1816,6 +1842,7 @@ document.addEventListener("input", (event) => {
     if (el.dataset.bind === "clearWord") render();
   }
   if (el.dataset.field && el.dataset.field in state.draft) state.draft[el.dataset.field] = el.value;
+  if (el.dataset.cloud && el.dataset.cloud in state.cloudForm) state.cloudForm[el.dataset.cloud] = el.value;
   if (el.dataset.change && el.dataset.change in state.change) state.change[el.dataset.change] = el.value;
   if (el.dataset.filter && el.dataset.filter in state.filters) {
     state.filters[el.dataset.filter] = el.value;
@@ -1827,6 +1854,8 @@ document.addEventListener("change", (event) => {
   const el = event.target;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement)) return;
   if (el.dataset.field && el.dataset.field in state.draft) state.draft[el.dataset.field] = el.value;
+  if (el.dataset.cloud && el.dataset.cloud in state.cloudForm) state.cloudForm[el.dataset.cloud] = el.value;
+  if (el.id === "cloud-pick") state.cloudPick = el.value;
   if (el.id === "restore-file" && el.files && el.files[0]) {
     const file = el.files[0];
     el.value = "";
@@ -1841,6 +1870,7 @@ document.addEventListener("submit", (event) => {
   if (form.dataset.form === "auth") submitAuth();
   if (form.dataset.form === "save") saveTransaction();
   if (form.dataset.form === "change") changeCode();
+  if (form.dataset.form === "cloud") saveGithubSettings();
 });
 
 document.addEventListener("click", (event) => {
@@ -1914,6 +1944,7 @@ document.addEventListener("click", (event) => {
       state.modal = null;
       await reloadData();
       flash("تم حذف العملية.");
+      scheduleCloudSync();
     });
   }
   if (action === "ask-clear") {
@@ -1926,6 +1957,7 @@ document.addEventListener("click", (event) => {
       state.modal = null;
       await reloadData();
       flash("تم مسح السجلات.");
+      scheduleCloudSync();
     });
   }
   if (action === "cancel-edit") {
@@ -1942,6 +1974,17 @@ document.addEventListener("click", (event) => {
   if (action === "add-type") addType();
   if (action === "delete-type") deleteType(Number(button.dataset.id));
   if (action === "do-restore") applyRestore(button.dataset.mode);
+  if (action === "open-cloud") {
+    state.tab = "cloud";
+    state.error = "";
+    render();
+  }
+  if (action === "save-cloud") saveGithubSettings();
+  if (action === "test-cloud") testGithub();
+  if (action === "sync-cloud") cloudSync({ manual: true });
+  if (action === "cloud-restore") openCloudRestore();
+  if (action === "unlink-cloud") unlinkGithub();
+  if (action === "use-cloud-file") fetchCloudIntoRestore();
 });
 
 function openEdit(id) {
@@ -1983,6 +2026,7 @@ async function addType() {
   state.addingType = false;
   state.error = "";
   render();
+  scheduleCloudSync();
 }
 
 async function deleteType(id) {
@@ -2003,6 +2047,7 @@ async function deleteType(id) {
   state.draft.typeId = "";
   state.error = "";
   render();
+  scheduleCloudSync();
 }
 
 async function readRestore(file) {
@@ -2027,12 +2072,422 @@ async function readRestore(file) {
   render();
 }
 
+const GITHUB_DEFAULTS = { owner: "rlh8808", repo: "sheep-backups", branch: "main" };
+let githubToken = "";
+let syncTimer = 0;
+let syncing = false;
+let syncQueued = false;
+
+function formatDateTime(ms) {
+  return new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", {
+    timeZone: "Asia/Riyadh",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(ms));
+}
+
+function cloudStatusHtml() {
+  if (!state.cloudLinked && state.cloudStatus === "idle") return "";
+  if (state.cloudStatus === "syncing") return `<p class="note" id="cloud-status">جاري النسخ للسحابة…</p>`;
+  if (state.cloudStatus === "error") {
+    return `<p class="banner error" id="cloud-status">فشل — حاول مرة ثانية. ${esc(state.cloudError)}</p>`;
+  }
+  if (state.lastCloudAt) return `<p class="note" id="cloud-status">آخر نسخ سحابي: ${esc(formatDateTime(state.lastCloudAt))}</p>`;
+  if (state.cloudLinked) return `<p class="note" id="cloud-status">السحابة مربوطة، وما اننسخ الدفتر بعد.</p>`;
+  return "";
+}
+
+function cloudHtml() {
+  const form = state.cloudForm;
+  return `<form class="panel stack" data-form="cloud">
+    <div class="page-head"><div><h1>ربط النسخ الاحتياطي السحابي</h1><p class="note">ينحفظ في مستودعك الخاص على GitHub، والرمز يبقى على هذا الجهاز فقط.</p></div></div>
+    ${state.error ? `<div class="banner error">${esc(state.error)}</div>` : ""}
+    <ol class="steps">
+      <li>من GitHub افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">إنشاء رمز وصول</a>.</li>
+      <li>سمّه مثلاً: دفتر الأغنام، وخله ينتهي بعد مدة طويلة.</li>
+      <li>Repository access: Only select repositories، ثم اختر sheep-backups.</li>
+      <li>Permissions ثم Contents: Read and write.</li>
+      <li>Generate token، انسخ الرمز، والصقه تحت. ما ينكتب داخل ملف البرنامج.</li>
+    </ol>
+    <label class="field">صاحب المستودع<input id="cloud-owner" data-cloud="owner" value="${esc(form.owner)}" autocomplete="off"></label>
+    <label class="field">اسم المستودع<input id="cloud-repo" data-cloud="repo" value="${esc(form.repo)}" autocomplete="off"></label>
+    <label class="field">الفرع<input id="cloud-branch" data-cloud="branch" value="${esc(form.branch)}" autocomplete="off"></label>
+    <label class="field">رمز الوصول
+      <span class="hint">${state.cloudLinked ? "فيه رمز محفوظ على هذا الجهاز. اترك الخانة فاضية إذا ما تبي تغيّره." : "يلصق هنا مرة وحدة، ويتحفظ في IndexedDB."}</span>
+      <input id="cloud-token" data-cloud="tokenInput" type="password" value="${esc(form.tokenInput)}" autocomplete="off" placeholder="الصق الرمز هنا">
+    </label>
+    <div class="row-actions">
+      <button class="btn primary" type="submit" ${state.busy ? "disabled" : ""}>حفظ الربط</button>
+      <button class="btn ghost" type="button" data-action="test-cloud" ${state.busy ? "disabled" : ""}>اختبار الاتصال</button>
+      <button class="btn ghost" type="button" data-action="sync-cloud">نسخ للسحابة الحين</button>
+      <button class="btn ghost" type="button" data-action="cloud-restore">استرجاع من السحابة</button>
+      ${state.cloudLinked ? `<button class="btn danger" type="button" data-action="unlink-cloud">حذف الربط</button>` : ""}
+    </div>
+  </form>`;
+}
+
+function githubSettings(requireToken) {
+  const owner = state.cloudForm.owner.trim() || GITHUB_DEFAULTS.owner;
+  const repo = state.cloudForm.repo.trim() || GITHUB_DEFAULTS.repo;
+  const branch = state.cloudForm.branch.trim() || GITHUB_DEFAULTS.branch;
+  const token = state.cloudForm.tokenInput.trim() || githubToken;
+  if (requireToken && !token) {
+    const error = new Error("اربط السحابة أولاً والصق الرمز.");
+    error.status = 0;
+    throw error;
+  }
+  return { owner, repo, branch, token };
+}
+
+function githubErrorMessage(error) {
+  if (!navigator.onLine || error.status === 0) return "ما فيه اتصال. حاول لما يرجع النت.";
+  if (error.status === 401) return "الرمز غير صالح أو منتهي. أنشئ رمزاً جديداً من إعدادات GitHub.";
+  if (error.status === 403) return "الرمز ما عنده صلاحية الكتابة على المستودع. خلّ Contents: Read and write لمستودع sheep-backups.";
+  if (error.status === 404) return "المستودع مو موجود، أو الرمز ما يشوف المستودع الخاص.";
+  return "تعذر النسخ للسحابة. حاول مرة ثانية.";
+}
+
+function contentsPath(settings, filePath) {
+  const owner = encodeURIComponent(settings.owner);
+  const repo = encodeURIComponent(settings.repo);
+  const encoded = filePath.split("/").map((part) => encodeURIComponent(part)).join("/");
+  return `/repos/${owner}/${repo}/contents/${encoded}`;
+}
+
+async function github(settings, method, apiPath, body) {
+  if (navigator.onLine === false) {
+    const offline = new Error("offline");
+    offline.status = 0;
+    throw offline;
+  }
+  let response;
+  try {
+    response = await fetch(`https://api.github.com${apiPath}`, {
+      method,
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${settings.token}`,
+        "X-GitHub-Api-Version": "2022-11-28",
+        ...(body ? { "Content-Type": "application/json" } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    const offline = new Error("offline");
+    offline.status = 0;
+    throw offline;
+  }
+  if (response.status === 204) return null;
+  if (!response.ok) {
+    const error = new Error("github");
+    error.status = response.status;
+    throw error;
+  }
+  return response.json();
+}
+
+function utf8ToB64(text) {
+  const bytes = new TextEncoder().encode(text);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x1000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x1000));
+  }
+  return btoa(binary);
+}
+
+function b64ToUtf8(value) {
+  const binary = atob(String(value).replace(/\s/g, ""));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+async function putContent(settings, filePath, text, message) {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    let sha = "";
+    try {
+      const existing = await github(settings, "GET", `${contentsPath(settings, filePath)}?ref=${encodeURIComponent(settings.branch)}`);
+      sha = existing && existing.sha ? existing.sha : "";
+    } catch (error) {
+      if (error.status !== 404) throw error;
+    }
+    const body = { message, content: utf8ToB64(text), branch: settings.branch };
+    if (sha) body.sha = sha;
+    try {
+      return await github(settings, "PUT", contentsPath(settings, filePath), body);
+    } catch (error) {
+      if (error.status === 409 && attempt === 0) continue;
+      throw error;
+    }
+  }
+  return null;
+}
+
+function snapshotPath(now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Riyadh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now);
+  const pick = (type) => parts.find((part) => part.type === type).value;
+  return `backup/${pick("year")}-${pick("month")}-${pick("day")}T${pick("hour")}-${pick("minute")}.json`;
+}
+
+async function pruneSnapshots(settings) {
+  let items;
+  try {
+    items = await github(settings, "GET", `${contentsPath(settings, "backup")}?ref=${encodeURIComponent(settings.branch)}`);
+  } catch (error) {
+    if (error.status === 404) return;
+    throw error;
+  }
+  if (!Array.isArray(items)) return;
+  const snaps = items
+    .filter((item) => item.type === "file" && item.name !== "latest.json" && /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}\.json$/.test(item.name))
+    .sort((a, b) => (a.name < b.name ? 1 : -1));
+  for (const item of snaps.slice(30)) {
+    try {
+      await github(settings, "DELETE", contentsPath(settings, item.path || `backup/${item.name}`), {
+        message: "حذف لقطة قديمة",
+        sha: item.sha,
+        branch: settings.branch,
+      });
+    } catch {
+      /* حذف اللقطات الزائدة ما يوقف النسخ */
+    }
+  }
+}
+
+function scheduleCloudSync() {
+  if (!githubToken) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => {
+    cloudSync({ manual: false });
+  }, 1200);
+}
+
+async function cloudSync(options = {}) {
+  let settings;
+  try {
+    settings = githubSettings(true);
+  } catch (error) {
+    if (options.manual) {
+      state.tab = "cloud";
+      flash(error.message, true);
+    }
+    return;
+  }
+  if (syncing) {
+    syncQueued = true;
+    return;
+  }
+  syncing = true;
+  state.cloudStatus = "syncing";
+  state.cloudError = "";
+  render();
+  try {
+    const text = JSON.stringify(makeBackup(), null, 2);
+    await putContent(settings, "backup/latest.json", text, "تحديث نسخة دفتر الأغنام");
+    await putContent(settings, snapshotPath(), text, "لقطة من دفتر الأغنام");
+    await pruneSnapshots(settings);
+    state.lastCloudAt = Date.now();
+    await kvSet("lastCloudAt", state.lastCloudAt);
+    state.cloudStatus = "ok";
+    state.cloudError = "";
+    if (options.manual) flash("تم النسخ للسحابة.");
+  } catch (error) {
+    state.cloudStatus = "error";
+    state.cloudError = githubErrorMessage(error);
+    if (options.manual) flash(state.cloudError, true);
+  } finally {
+    syncing = false;
+    render();
+    if (syncQueued) {
+      syncQueued = false;
+      scheduleCloudSync();
+    }
+  }
+}
+
+async function testGithub() {
+  let settings;
+  try {
+    settings = githubSettings(true);
+  } catch (error) {
+    state.error = error.message;
+    render();
+    return;
+  }
+  state.busy = true;
+  state.error = "";
+  render();
+  try {
+    await github(settings, "GET", `/repos/${encodeURIComponent(settings.owner)}/${encodeURIComponent(settings.repo)}`);
+    state.busy = false;
+    flash("تم الاتصال. المستودع جاهز.");
+  } catch (error) {
+    state.busy = false;
+    flash(githubErrorMessage(error), true);
+  }
+}
+
+async function saveGithubSettings() {
+  let settings;
+  try {
+    settings = githubSettings(true);
+  } catch (error) {
+    state.error = error.message;
+    render();
+    return;
+  }
+  githubToken = settings.token;
+  state.cloudLinked = true;
+  state.cloudForm.tokenInput = "";
+  state.cloudForm.owner = settings.owner;
+  state.cloudForm.repo = settings.repo;
+  state.cloudForm.branch = settings.branch;
+  await kvSet("github", {
+    token: settings.token,
+    owner: settings.owner,
+    repo: settings.repo,
+    branch: settings.branch,
+  });
+  state.error = "";
+  if (state.transactions.length === 0) {
+    try {
+      const file = await github(settings, "GET", `${contentsPath(settings, "backup/latest.json")}?ref=${encodeURIComponent(settings.branch)}`);
+      const data = JSON.parse(b64ToUtf8(file.content));
+      const problem = validateBackup(data);
+      if (!problem) {
+        state.restorePayload = data;
+        state.restoreHint = "لقينا نسخة على السحابة. تبي ترجعها على هذا الجهاز؟";
+        state.modal = "restore";
+        state.banner = "تم حفظ الربط على هذا الجهاز.";
+        state.bannerError = false;
+        render();
+        return;
+      }
+    } catch (error) {
+      if (error.status !== 404) {
+        state.cloudStatus = "error";
+        state.cloudError = githubErrorMessage(error);
+        flash(`تم حفظ الربط. ${state.cloudError}`, true);
+        return;
+      }
+    }
+  }
+  flash("تم حفظ الربط على هذا الجهاز.");
+}
+
+async function unlinkGithub() {
+  githubToken = "";
+  state.cloudLinked = false;
+  state.cloudStatus = "idle";
+  state.cloudError = "";
+  state.cloudForm.tokenInput = "";
+  await kvDelete("github");
+  flash("تم حذف ربط السحابة من هذا الجهاز.");
+}
+
+async function openCloudRestore() {
+  let settings;
+  try {
+    settings = githubSettings(true);
+  } catch (error) {
+    state.tab = "cloud";
+    flash(error.message, true);
+    return;
+  }
+  state.busy = true;
+  render();
+  try {
+    let items = [];
+    try {
+      items = await github(settings, "GET", `${contentsPath(settings, "backup")}?ref=${encodeURIComponent(settings.branch)}`);
+    } catch (error) {
+      if (error.status !== 404) throw error;
+    }
+    const files = Array.isArray(items)
+      ? items.filter((item) => item.type === "file" && /\.json$/.test(item.name))
+      : [];
+    files.sort((a, b) => {
+      if (a.name === "latest.json") return -1;
+      if (b.name === "latest.json") return 1;
+      return a.name < b.name ? 1 : -1;
+    });
+    state.busy = false;
+    if (!files.length) {
+      flash("ما لقينا نسخة على السحابة.", true);
+      return;
+    }
+    state.cloudFiles = files.map((item) => ({
+      name: item.name,
+      path: item.path || `backup/${item.name}`,
+    }));
+    state.cloudPick = state.cloudFiles[0].path;
+    state.modal = "cloud-pick";
+    render();
+  } catch (error) {
+    state.busy = false;
+    flash(githubErrorMessage(error), true);
+  }
+}
+
+async function fetchCloudIntoRestore() {
+  let settings;
+  try {
+    settings = githubSettings(true);
+  } catch (error) {
+    flash(error.message, true);
+    return;
+  }
+  state.busy = true;
+  render();
+  try {
+    const file = await github(settings, "GET", `${contentsPath(settings, state.cloudPick)}?ref=${encodeURIComponent(settings.branch)}`);
+    const data = JSON.parse(b64ToUtf8(file.content));
+    const problem = validateBackup(data);
+    state.busy = false;
+    if (problem) {
+      flash(problem, true);
+      return;
+    }
+    state.restorePayload = data;
+    state.restoreHint = "";
+    state.modal = "restore";
+    render();
+  } catch (error) {
+    state.busy = false;
+    if (error.status === 404) flash("ما لقينا هذه النسخة على السحابة.", true);
+    else flash(githubErrorMessage(error), true);
+  }
+}
+
+async function loadGithubConfig() {
+  const saved = await kvGet("github");
+  if (!saved || !saved.token) return;
+  githubToken = saved.token;
+  state.cloudLinked = true;
+  state.cloudForm.owner = saved.owner || GITHUB_DEFAULTS.owner;
+  state.cloudForm.repo = saved.repo || GITHUB_DEFAULTS.repo;
+  state.cloudForm.branch = saved.branch || GITHUB_DEFAULTS.branch;
+  state.cloudForm.tokenInput = "";
+}
+
 async function boot() {
   state.today = riyadhToday();
   state.draft = blankDraft(state.today);
   try {
     await ensureDefaults();
     await reloadData();
+    await loadGithubConfig();
     const passcode = await kvGet("passcode");
     if (await hasSession()) state.mode = "app";
     else state.mode = passcode ? "login" : "setup";

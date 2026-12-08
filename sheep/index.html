@@ -633,6 +633,7 @@ td.num, th.num {
 
 .herd-mini { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .herd-mini .big { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.field-group { display: flex; flex-direction: column; gap: 12px; }
 .bd-list { display: flex; flex-direction: column; }
 .bd-row { display: grid; grid-template-columns: minmax(70px, auto) 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .bd-row:last-child { border-bottom: 0; }
@@ -896,6 +897,8 @@ function blankDraft(today) {
     extra: "",
     notes: "",
     count: "1",
+    unitBuy: "",
+    unitSell: "",
   };
 }
 
@@ -1288,6 +1291,27 @@ function herdBreakdownHtml(compact = false) {
     return `<div class="bd-row"><span class="pill">${esc(row.name)}</span><div class="chart-track"><div class="bd-bar ${row.current < 0 ? "neg" : ""}" style="width:${(Math.max(0, row.current) / max) * 100}%;${row.current < 0 ? "background:var(--red)" : ""}"></div></div><span class="bd-cur${row.current < 0 ? " neg" : ""}">${formatCount(row.current)} بالقطيع</span>${compact ? "" : `<div class="bd-sub">${parts.join(" · ")}</div>`}</div>`;
   }).join("");
   return `<section class="panel"><h2>${icon("herd")} القطيع حسب نوع الغنم</h2><div class="bd-list">${body}</div><p class="note" style="margin-top:8px">«غير محدد» يشمل الرصيد الافتتاحي والحركات اليدوية اللي ما اخترت لها نوع.</p></section>`;
+}
+
+/* ===== قيمة الرأس الواحد: الإجمالي = قيمة الرأس × العدد، ويتحدث وأنت تكتب ===== */
+function syncDraftTotals() {
+  const heads = parseHerdCount(String(state.draft.count ?? "").trim() === "" ? "1" : state.draft.count);
+  for (const [unitKey, totalKey, id, hintId] of [["unitBuy", "buy", "draft-buy", "hint-buy"], ["unitSell", "sell", "draft-sell", "hint-sell"]]) {
+    const unitText = String(state.draft[unitKey] ?? "").trim();
+    const input = document.getElementById(id);
+    const hint = document.getElementById(hintId);
+    if (unitText !== "" && heads !== null && heads >= 1) {
+      try {
+        const total = round2(parseMoney(unitText, "قيمة الرأس") * heads);
+        state.draft[totalKey] = total ? String(total) : "0";
+        if (input) input.value = state.draft[totalKey];
+      } catch {
+        /* القيمة ما اكتملت بعد، نخلي الإجمالي كما هو */
+      }
+    }
+    if (input) input.readOnly = unitText !== "";
+    if (hint) hint.textContent = unitText !== "" ? "محسوب: قيمة الرأس × العدد" : "لكل الرؤوس في السجل، بالريال";
+  }
 }
 
 async function askPersist() {
@@ -1696,8 +1720,14 @@ function formHtml() {
       </div>
       <label class="field">العدد<span class="hint">عدد الرؤوس في هالعملية</span><input id="draft-count" inputmode="numeric" data-field="count" value="${esc(state.draft.count === undefined || state.draft.count === "" ? "1" : state.draft.count)}" placeholder="1"></label>
       <label class="field span-2">اسم الطرف<span class="hint">البائع أو المشتري</span><input id="draft-party" data-field="counterparty" value="${esc(state.draft.counterparty)}" placeholder="مثال: سعد العتيبي" maxlength="80"></label>
-      <label class="field">إجمالي سعر الشراء<span class="hint">لكل الرؤوس في السجل، بالريال</span><input id="draft-buy" inputmode="decimal" data-field="buy" value="${esc(state.draft.buy)}" placeholder="0"></label>
-      <label class="field">إجمالي سعر البيع<span class="hint">لكل الرؤوس في السجل، بالريال</span><input id="draft-sell" inputmode="decimal" data-field="sell" value="${esc(state.draft.sell)}" placeholder="0"></label>
+      <div class="field-group">
+        <label class="field">قيمة الرأس الواحد (شراء)<span class="hint">بالريال، تنضرب في «العدد» وتعبّي الإجمالي لحاله</span><input id="draft-unit-buy" inputmode="decimal" data-field="unitBuy" value="${esc(state.draft.unitBuy)}" placeholder="0"></label>
+        <label class="field">إجمالي سعر الشراء<span class="hint" id="hint-buy">${state.draft.unitBuy !== "" ? "محسوب: قيمة الرأس × العدد" : "لكل الرؤوس في السجل، بالريال"}</span><input id="draft-buy" inputmode="decimal" data-field="buy" value="${esc(state.draft.buy)}" placeholder="0" ${state.draft.unitBuy !== "" ? "readonly" : ""}></label>
+      </div>
+      <div class="field-group">
+        <label class="field">قيمة الرأس الواحد (بيع)<span class="hint">بالريال، تنضرب في «العدد» وتعبّي الإجمالي لحاله</span><input id="draft-unit-sell" inputmode="decimal" data-field="unitSell" value="${esc(state.draft.unitSell)}" placeholder="0"></label>
+        <label class="field">إجمالي سعر البيع<span class="hint" id="hint-sell">${state.draft.unitSell !== "" ? "محسوب: قيمة الرأس × العدد" : "لكل الرؤوس في السجل، بالريال"}</span><input id="draft-sell" inputmode="decimal" data-field="sell" value="${esc(state.draft.sell)}" placeholder="0" ${state.draft.unitSell !== "" ? "readonly" : ""}></label>
+      </div>
       <label class="field">سلف<span class="hint">تُحسب لحاله وما تنقص الربح</span><input id="draft-loan" inputmode="decimal" data-field="loan" value="${esc(state.draft.loan)}" placeholder="0"></label>
       <label class="field">مصروفات إضافية<span class="hint">مثل العلف أو النقل</span><input id="draft-extra" inputmode="decimal" data-field="extra" value="${esc(state.draft.extra)}" placeholder="0"></label>
       <label class="field span-2">ملاحظات<textarea id="draft-notes" data-field="notes" maxlength="500">${esc(state.draft.notes)}</textarea></label>
@@ -1904,6 +1934,8 @@ function makeBackup() {
         type: typeName(tx.typeId),
         counterparty: tx.counterparty || "",
         count: txHeads(tx),
+        unitBuy: Number(tx.unitBuy) > 0 ? Number(tx.unitBuy) : null,
+        unitSell: Number(tx.unitSell) > 0 ? Number(tx.unitSell) : null,
         buyPrice: line.buy,
         sellPrice: line.sell,
         loan: line.loan,
@@ -1968,6 +2000,9 @@ function validateBackup(data) {
       const heads = Number(tx.count);
       if (!Number.isInteger(heads) || heads < 1 || heads > 100000) return "في عملية بعدد رؤوس غير صحيح.";
     }
+    for (const key of ["unitBuy", "unitSell"]) {
+      if (tx[key] !== undefined && tx[key] !== null && (!Number.isFinite(Number(tx[key])) || Number(tx[key]) < 0)) return "في قيمة رأس غير صحيحة داخل النسخة.";
+    }
     for (const key of ["buyPrice", "sellPrice", "loan", "extraExp"]) {
       const amount = Number(tx[key] || 0);
       if (!Number.isFinite(amount) || amount < 0) return "في مبلغ غير صحيح داخل النسخة.";
@@ -2011,6 +2046,8 @@ async function applyRestore(mode) {
         notes: String(tx.notes || "").trim(),
         count: tx.count === undefined || tx.count === null || tx.count === "" ? 1 : Number(tx.count),
       };
+      if (Number(tx.unitBuy) > 0) record.unitBuy = round2(Number(tx.unitBuy));
+      if (Number(tx.unitSell) > 0) record.unitSell = round2(Number(tx.unitSell));
       const duplicate = existing.some((item) =>
         item.typeId === record.typeId &&
         item.date === record.date &&
@@ -2061,7 +2098,18 @@ async function saveTransaction() {
   let sell;
   let loan;
   let extra;
+  let unitBuy = null;
+  let unitSell = null;
   try {
+    const headsForUnit = parseHerdCount(String(state.draft.count ?? "").trim() === "" ? "1" : state.draft.count) || 1;
+    if (String(state.draft.unitBuy ?? "").trim() !== "") {
+      unitBuy = parseMoney(state.draft.unitBuy, "قيمة الرأس الواحد للشراء");
+      if (Math.abs(unitBuy * headsForUnit - Number(state.draft.buy || 0)) >= 0.01) state.draft.buy = String(round2(unitBuy * headsForUnit));
+    }
+    if (String(state.draft.unitSell ?? "").trim() !== "") {
+      unitSell = parseMoney(state.draft.unitSell, "قيمة الرأس الواحد للبيع");
+      if (Math.abs(unitSell * headsForUnit - Number(state.draft.sell || 0)) >= 0.01) state.draft.sell = String(round2(unitSell * headsForUnit));
+    }
     buy = parseMoney(state.draft.buy, "سعر الشراء");
     sell = parseMoney(state.draft.sell, "سعر البيع");
     loan = parseMoney(state.draft.loan, "السلف");
@@ -2111,6 +2159,8 @@ async function saveTransaction() {
     notes,
     count: heads,
   };
+  if (unitBuy !== null) record.unitBuy = unitBuy;
+  if (unitSell !== null) record.unitSell = unitSell;
   if (record.counterparty.length > 80) {
     state.error = "اسم الطرف طويل. الحد ٨٠ حرفاً.";
     render();
@@ -2251,7 +2301,10 @@ document.addEventListener("input", (event) => {
     state[el.dataset.bind] = el.value;
     if (el.dataset.bind === "clearWord") render();
   }
-  if (el.dataset.field && el.dataset.field in state.draft) state.draft[el.dataset.field] = el.value;
+  if (el.dataset.field && el.dataset.field in state.draft) {
+    state.draft[el.dataset.field] = el.value;
+    if (["unitBuy", "unitSell", "count"].includes(el.dataset.field)) syncDraftTotals();
+  }
   if (el.dataset.cloud && el.dataset.cloud in state.cloudForm) state.cloudForm[el.dataset.cloud] = el.value;
   if (el.dataset.herd && el.dataset.herd in state.herdForm) state.herdForm[el.dataset.herd] = el.value;
   if (el.dataset.herdOpening) state.herdOpening = el.value;
@@ -2436,6 +2489,14 @@ document.addEventListener("click", (event) => {
   if (action === "use-cloud-file") fetchCloudIntoRestore();
 });
 
+function unitPrefill(tx, key, total) {
+  if (!(total > 0)) return "";
+  const heads = txHeads(tx);
+  const saved = Number(tx[key]);
+  if (Number.isFinite(saved) && saved > 0 && round2(saved * heads) === round2(total)) return String(saved);
+  return String(Number((total / heads).toFixed(4)));
+}
+
 function openEdit(id) {
   const tx = state.transactions.find((item) => item.id === id);
   if (!tx) return;
@@ -2453,6 +2514,8 @@ function openEdit(id) {
     extra: line.extra ? String(line.extra) : "",
     notes: tx.notes || "",
     count: String(txHeads(tx)),
+    unitBuy: unitPrefill(tx, "unitBuy", line.buy),
+    unitSell: unitPrefill(tx, "unitSell", line.sell),
   };
   render();
 }

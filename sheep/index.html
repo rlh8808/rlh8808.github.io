@@ -633,6 +633,14 @@ td.num, th.num {
 
 .herd-mini { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .herd-mini .big { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.bd-list { display: flex; flex-direction: column; }
+.bd-row { display: grid; grid-template-columns: minmax(70px, auto) 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.bd-row:last-child { border-bottom: 0; }
+.bd-bar { height: 10px; border-radius: 999px; background: var(--green); min-width: 0; }
+.bd-cur { font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bd-cur.neg { color: var(--red); }
+.bd-sub { grid-column: 1 / -1; color: var(--muted); font-size: 0.8rem; margin-top: -4px; }
+.qty-badge { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); font-size: 0.8rem; font-weight: 800; }
 .herd-mini .grow { flex: 1; min-width: 140px; }
 .herd-warn { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--red-soft); color: var(--red); font-weight: 700; }
 .move-list { display: flex; flex-direction: column; gap: 8px; }
@@ -887,6 +895,7 @@ function blankDraft(today) {
     loan: "",
     extra: "",
     notes: "",
+    count: "1",
   };
 }
 
@@ -1152,7 +1161,8 @@ function normalizeHerd(raw) {
     if (!Number.isFinite(count) || count === 0) continue;
     const id = Number.isFinite(Number(item.id)) ? Number(item.id) : 0;
     maxId = Math.max(maxId, id);
-    out.entries.push({ id, kind: item.kind, date: String(item.date), count, note: String(item.note || "") });
+    const typeId = Number.isFinite(Number(item.typeId)) && Number(item.typeId) > 0 ? Number(item.typeId) : null;
+    out.entries.push({ id, kind: item.kind, date: String(item.date), count, note: String(item.note || ""), typeId });
   }
   let next = Math.max(maxId, Number(raw.nextId) || 0) + 1;
   for (const entry of out.entries) {
@@ -1178,12 +1188,14 @@ function herdSigned(entry) {
 function herdMoves() {
   const moves = [];
   for (const tx of state.transactions) {
-    if (Number(tx.buyHalalas) > 0) moves.push({ src: "auto", kind: "buy", id: tx.id, date: tx.date, qty: 1, text: `${typeName(tx.typeId)}${tx.counterparty ? ` · ${tx.counterparty}` : ""}`, order: 0 });
-    if (Number(tx.sellHalalas) > 0) moves.push({ src: "auto", kind: "sell", id: tx.id, date: tx.date, qty: -1, text: `${typeName(tx.typeId)}${tx.counterparty ? ` · ${tx.counterparty}` : ""}`, order: 3 });
+    const heads = txHeads(tx);
+    if (Number(tx.buyHalalas) > 0) moves.push({ src: "auto", kind: "buy", id: tx.id, date: tx.date, qty: heads, text: `${typeName(tx.typeId)}${tx.counterparty ? ` · ${tx.counterparty}` : ""}`, order: 0 });
+    if (Number(tx.sellHalalas) > 0) moves.push({ src: "auto", kind: "sell", id: tx.id, date: tx.date, qty: -heads, text: `${typeName(tx.typeId)}${tx.counterparty ? ` · ${tx.counterparty}` : ""}`, order: 3 });
   }
   for (const entry of state.herd.entries) {
     const qty = herdSigned(entry);
-    moves.push({ src: "manual", kind: entry.kind, id: entry.id, date: entry.date, qty, text: entry.note, order: qty > 0 ? 1 : 2 });
+    const typeText = herdEntryTypeName(entry);
+    moves.push({ src: "manual", kind: entry.kind, id: entry.id, date: entry.date, qty, typeText, text: entry.note, order: qty > 0 ? 1 : 2 });
   }
   moves.sort((a, b) => (a.date === b.date ? (a.order - b.order) || (a.id - b.id) : a.date < b.date ? -1 : 1));
   let balance = state.herd.opening;
@@ -1198,8 +1210,9 @@ function herdStats() {
   let bought = 0;
   let sold = 0;
   for (const tx of state.transactions) {
-    if (Number(tx.buyHalalas) > 0) bought += 1;
-    if (Number(tx.sellHalalas) > 0) sold += 1;
+    const heads = txHeads(tx);
+    if (Number(tx.buyHalalas) > 0) bought += heads;
+    if (Number(tx.sellHalalas) > 0) sold += heads;
   }
   let births = 0;
   let deaths = 0;
@@ -1211,6 +1224,70 @@ function herdStats() {
   }
   const opening = state.herd.opening;
   return { opening, bought, sold, births, deaths, adjust, current: opening + bought - sold + births - deaths + adjust };
+}
+
+/* ===== عدد الرؤوس في العملية، والتقسيم حسب نوع الغنم ===== */
+function txHeads(tx) {
+  const n = Math.trunc(Number(tx && tx.count));
+  return Number.isFinite(n) && n >= 1 ? n : 1;
+}
+
+function herdEntryTypeName(entry) {
+  if (!entry || !entry.typeId) return "";
+  const type = state.types.find((item) => item.id === entry.typeId);
+  return type ? type.name : "";
+}
+
+function herdTypeBreakdown() {
+  const rows = new Map();
+  const rowFor = (name) => {
+    const key = name || "__none__";
+    if (!rows.has(key)) rows.set(key, { name: name || "غير محدد", opening: 0, bought: 0, sold: 0, births: 0, deaths: 0, adjust: 0, current: 0 });
+    return rows.get(key);
+  };
+  for (const type of state.types) rowFor(type.name);
+  const opening = rowFor("");
+  opening.opening += state.herd.opening;
+  for (const tx of state.transactions) {
+    const row = rowFor(typeName(tx.typeId) === "—" ? "" : typeName(tx.typeId));
+    const heads = txHeads(tx);
+    if (Number(tx.buyHalalas) > 0) row.bought += heads;
+    if (Number(tx.sellHalalas) > 0) row.sold += heads;
+  }
+  for (const entry of state.herd.entries) {
+    const row = rowFor(herdEntryTypeName(entry));
+    if (entry.kind === "birth") row.births += Math.abs(entry.count);
+    else if (entry.kind === "death") row.deaths += Math.abs(entry.count);
+    else row.adjust += entry.count;
+  }
+  const order = state.types.map((type) => type.name);
+  const list = [...rows.values()];
+  for (const row of list) row.current = row.opening + row.bought - row.sold + row.births - row.deaths + row.adjust;
+  list.sort((a, b) => {
+    const ai = order.indexOf(a.name);
+    const bi = order.indexOf(b.name);
+    if (ai === bi) return 0;
+    if (ai < 0) return 1;
+    if (bi < 0) return -1;
+    return ai - bi;
+  });
+  return list.filter((row) => row.name !== "غير محدد" || row.opening || row.bought || row.sold || row.births || row.deaths || row.adjust);
+}
+
+function herdBreakdownHtml(compact = false) {
+  const rows = herdTypeBreakdown();
+  const max = Math.max(1, ...rows.map((row) => Math.abs(row.current)));
+  const body = rows.map((row) => {
+    const parts = [];
+    if (row.opening) parts.push(`افتتاحي ${formatCount(row.opening)}`);
+    parts.push(`شراء ${formatCount(row.bought)}`);
+    parts.push(`بيع ${formatCount(row.sold)}`);
+    parts.push(`مواليد ${formatCount(row.births)}`);
+    parts.push(`نفوق ${formatCount(row.deaths)}`);
+    if (row.adjust) parts.push(`تعديل ${row.adjust > 0 ? "+" : "−"}${formatCount(Math.abs(row.adjust)).replace(/[\u2066\u2069]/g, "")}`);
+    return `<div class="bd-row"><span class="pill">${esc(row.name)}</span><div class="chart-track"><div class="bd-bar ${row.current < 0 ? "neg" : ""}" style="width:${(Math.max(0, row.current) / max) * 100}%;${row.current < 0 ? "background:var(--red)" : ""}"></div></div><span class="bd-cur${row.current < 0 ? " neg" : ""}">${formatCount(row.current)} بالقطيع</span>${compact ? "" : `<div class="bd-sub">${parts.join(" · ")}</div>`}</div>`;
+  }).join("");
+  return `<section class="panel"><h2>${icon("herd")} القطيع حسب نوع الغنم</h2><div class="bd-list">${body}</div><p class="note" style="margin-top:8px">«غير محدد» يشمل الرصيد الافتتاحي والحركات اليدوية اللي ما اخترت لها نوع.</p></section>`;
 }
 
 async function askPersist() {
@@ -1248,8 +1325,9 @@ function totalsOf(list) {
       sum.expenses = round2(sum.expenses + line.expenses);
       sum.loans = round2(sum.loans + line.loan);
       sum.profit = round2(sum.profit + line.profit);
-      if (tx.buyHalalas > 0) sum.bought += 1;
-      if (tx.sellHalalas > 0) sum.sold += 1;
+      const heads = txHeads(tx);
+      if (tx.buyHalalas > 0) sum.bought += heads;
+      if (tx.sellHalalas > 0) sum.sold += heads;
       return sum;
     },
     { revenue: 0, expenses: 0, loans: 0, profit: 0, bought: 0, sold: 0 },
@@ -1419,6 +1497,7 @@ function herdMiniHtml() {
     <span class="icon-blob blob-green">${icon("herd", 22)}</span>
     <div class="grow"><div class="note">القطيع الحالي</div><div class="big">${formatCount(s.current)}</div><div class="note">مواليد ${formatCount(s.births)} · نفوق ${formatCount(s.deaths)}</div></div>
     <button class="btn soft" type="button" data-action="tab" data-tab="herd">${icon("herd", 16)} فتح القطيع</button>
+    <div style="flex-basis:100%">${herdBreakdownHtml(true)}</div>
   </section>`;
 }
 
@@ -1435,7 +1514,7 @@ function herdHtml() {
     const actions = move.src === "auto"
       ? `<div class="actions"><button class="btn ghost" type="button" data-action="edit" data-id="${move.id}">${icon("pencil", 16)} فتح العملية</button></div>`
       : `<div class="actions"><button class="btn soft" type="button" data-action="herd-edit" data-id="${move.id}">${icon("pencil", 16)} تعديل</button><button class="btn danger" type="button" data-action="herd-ask-delete" data-id="${move.id}">${icon("trash-2", 16)} حذف</button></div>`;
-    return `<article class="move-item"><div class="move-qty ${pos ? "qty-pos" : "qty-neg"}">${qtyText}</div><div class="move-body"><div class="move-title"><span class="pill ${pillClass}">${label}</span>${move.src === "auto" ? `<span class="note">تلقائي من السجلات</span>` : ""}<span class="note">${esc(formatDate(move.date))}</span></div>${move.text ? `<div>${esc(move.text)}</div>` : ""}</div><div class="move-bal">الرصيد<br>${formatCount(move.balance)}</div>${actions}</article>`;
+    return `<article class="move-item"><div class="move-qty ${pos ? "qty-pos" : "qty-neg"}">${qtyText}</div><div class="move-body"><div class="move-title"><span class="pill ${pillClass}">${label}</span>${move.typeText ? `<span class="pill">${esc(move.typeText)}</span>` : ""}${move.src === "auto" ? `<span class="note">تلقائي من السجلات</span>` : ""}<span class="note">${esc(formatDate(move.date))}</span></div>${move.text ? `<div>${esc(move.text)}</div>` : ""}</div><div class="move-bal">الرصيد<br>${formatCount(move.balance)}</div>${actions}</article>`;
   }).join("");
   const adjustText = s.adjust ? ` ${s.adjust > 0 ? "+" : "−"} ${formatCount(Math.abs(s.adjust))} تعديلات` : "";
   return `<div class="stack">
@@ -1448,8 +1527,9 @@ function herdHtml() {
       ${stat("مباعة", formatCount(s.sold), "arrow-up-from-line", "blob-green")}
       ${stat("مواليد", formatCount(s.births), "circle-plus", "blob-green")}
       ${stat("نفوق", formatCount(s.deaths), "circle-minus", "blob-red")}
-      <p class="formula">القطيع الحالي = الافتتاحي ${formatCount(s.opening)} + المشتراة ${formatCount(s.bought)} − المباعة ${formatCount(s.sold)} + المواليد ${formatCount(s.births)} − النفوق ${formatCount(s.deaths)}${adjustText}. الشراء والبيع يُحسبون من السجلات: كل عملية فيها سعر شراء تعني رأس داخل، وكل عملية فيها سعر بيع تعني رأس طالع.</p>
+      <p class="formula">القطيع الحالي = الافتتاحي ${formatCount(s.opening)} + المشتراة ${formatCount(s.bought)} − المباعة ${formatCount(s.sold)} + المواليد ${formatCount(s.births)} − النفوق ${formatCount(s.deaths)}${adjustText}. الشراء والبيع يُحسبون من السجلات حسب «العدد» في كل عملية: عملية فيها سعر شراء تضيف عددها، وعملية فيها سعر بيع تنقص عددها. العمليات القديمة اللي ما فيها عدد تُحسب رأس واحد.</p>
     </section>
+    ${herdBreakdownHtml(false)}
     ${s.current < 0 ? `<p class="herd-warn">العدد طلع بالسالب. غالباً تحتاج تحط الرصيد الافتتاحي (كم رأس كانت عندك قبل أول عملية مسجلة).</p>` : ""}
     <section class="panel"><h2>${icon("scale")} الرصيد الافتتاحي</h2>
       <form class="inline-form" data-form="herd-opening">
@@ -1461,8 +1541,9 @@ function herdHtml() {
       <h2>${icon(editing ? "pencil" : "plus")} ${editing ? "تعديل حركة" : "إضافة حركة"}</h2>
       ${state.herdError ? `<div class="banner error">${esc(state.herdError)}</div>` : ""}
       <div class="form-grid">
-        <label class="field">النوع<select id="herd-kind" data-herd="kind"><option value="birth" ${f.kind === "birth" ? "selected" : ""}>مواليد</option><option value="death" ${f.kind === "death" ? "selected" : ""}>نفوق</option><option value="adjust" ${f.kind === "adjust" ? "selected" : ""}>تعديل / أخرى</option></select></label>
+        <label class="field">الحركة<select id="herd-kind" data-herd="kind"><option value="birth" ${f.kind === "birth" ? "selected" : ""}>مواليد</option><option value="death" ${f.kind === "death" ? "selected" : ""}>نفوق</option><option value="adjust" ${f.kind === "adjust" ? "selected" : ""}>تعديل / أخرى</option></select></label>
         <label class="field">التاريخ<input id="herd-date" type="date" data-herd="date" value="${esc(f.date)}" required></label>
+        <label class="field">نوع الغنم<span class="hint">اختياري</span><select id="herd-type" data-herd="typeId"><option value="" ${f.typeId ? "" : "selected"}>غير محدد</option>${state.types.map((type) => `<option value="${type.id}" ${String(f.typeId) === String(type.id) ? "selected" : ""}>${esc(type.name)}</option>`).join("")}</select></label>
         ${f.kind === "adjust" ? `<label class="field">الاتجاه<select id="herd-sign" data-herd="sign"><option value="plus" ${f.sign === "plus" ? "selected" : ""}>زيادة (+)</option><option value="minus" ${f.sign === "minus" ? "selected" : ""}>نقص (−)</option></select></label>` : ""}
         <label class="field">العدد<input id="herd-count" inputmode="numeric" data-herd="count" value="${esc(f.count)}" placeholder="مثال: ٣" required></label>
         <label class="field span-2">ملاحظة<span class="hint">اختياري${f.kind === "adjust" ? "، ويفضل تكتب سبب التعديل" : ""}</span><input id="herd-note" data-herd="note" value="${esc(f.note)}" maxlength="200" placeholder="مثل: ولادت رخل، أو هدية، أو ضاعت"></label>
@@ -1479,7 +1560,7 @@ function herdHtml() {
 }
 
 function herdBlankForm() {
-  return { kind: "birth", sign: "plus", date: state.today, count: "", note: "" };
+  return { kind: "birth", sign: "plus", date: state.today, count: "", note: "", typeId: "" };
 }
 
 function parseHerdCount(value) {
@@ -1516,7 +1597,8 @@ async function saveHerdEntry() {
     return;
   }
   const count = f.kind === "adjust" && f.sign === "minus" ? -n : n;
-  const entry = { kind: f.kind, date: f.date, count, note: f.note.trim() };
+  const typeId = state.types.some((type) => String(type.id) === String(f.typeId)) ? Number(f.typeId) : null;
+  const entry = { kind: f.kind, date: f.date, count, note: f.note.trim(), typeId };
   if (state.herdEditingId != null) {
     const old = state.herd.entries.find((item) => item.id === state.herdEditingId);
     if (old) Object.assign(old, entry);
@@ -1537,7 +1619,7 @@ function openHerdEdit(id) {
   if (!entry) return;
   state.herdEditingId = id;
   state.herdError = "";
-  state.herdForm = { kind: entry.kind, sign: entry.count < 0 ? "minus" : "plus", date: entry.date, count: String(Math.abs(entry.count)), note: entry.note || "" };
+  state.herdForm = { kind: entry.kind, sign: entry.count < 0 ? "minus" : "plus", date: entry.date, count: String(Math.abs(entry.count)), note: entry.note || "", typeId: herdEntryTypeName(entry) ? String(entry.typeId) : "" };
   state.tab = "herd";
   render();
   const form = document.getElementById("herd-form");
@@ -1546,12 +1628,12 @@ function openHerdEdit(id) {
 
 function exportHerdCsv() {
   const moves = herdMoves();
-  const rows = [["التاريخ", "النوع", "المصدر", "العدد", "الرصيد بعد الحركة", "ملاحظة"]];
-  for (const move of moves) rows.push([move.date, HERD_LABELS[move.kind], move.src === "auto" ? "تلقائي من السجلات" : "يدوي", move.qty, move.balance, move.text || ""]);
+  const rows = [["التاريخ", "الحركة", "نوع الغنم", "المصدر", "العدد", "الرصيد بعد الحركة", "ملاحظة"]];
+  for (const move of moves) rows.push([move.date, HERD_LABELS[move.kind], move.typeText || (move.src === "manual" ? "غير محدد" : ""), move.src === "auto" ? "تلقائي من السجلات" : "يدوي", move.qty, move.balance, move.text || ""]);
   const s = herdStats();
   rows.push([]);
-  rows.push(["الرصيد الافتتاحي", "", "", s.opening, "", ""]);
-  rows.push(["القطيع الحالي", "", "", s.current, "", ""]);
+  rows.push(["الرصيد الافتتاحي", "", "", "", s.opening, "", ""]);
+  rows.push(["القطيع الحالي", "", "", "", s.current, "", ""]);
   downloadBlob(new Blob([`\uFEFF${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}`], { type: "text/csv;charset=utf-8" }), `حركة_القطيع_${state.today}.csv`);
 }
 
@@ -1569,7 +1651,7 @@ function recordsHtml() {
   const cards = rows.map((tx) => {
     const line = lineOf(tx);
     return `<article class="record-card" data-id="${tx.id}">
-      <div class="card-title"><span class="pill">${esc(typeName(tx.typeId))}</span><span class="note">${esc(formatDate(tx.date))}</span></div>
+      <div class="card-title"><span class="pill">${esc(typeName(tx.typeId))}</span><span class="qty-badge">× ${formatCount(txHeads(tx))}</span><span class="note">${esc(formatDate(tx.date))}</span></div>
       <strong>${esc(tx.counterparty || "بدون اسم")}</strong>
       <div class="nums"><div><span>شراء</span><b>${formatNumber(line.buy)}</b></div><div><span>بيع</span><b>${formatNumber(line.sell)}</b></div><div><span>سلف</span><b>${formatNumber(line.loan)}</b></div><div><span>إضافي</span><b>${formatNumber(line.extra)}</b></div></div>
       <div class="${line.profit < 0 ? "money-neg" : "money-pos"}">الصافي ${formatMoney(line.profit)}</div>
@@ -1579,7 +1661,7 @@ function recordsHtml() {
   }).join("");
   const tableRows = rows.map((tx) => {
     const line = lineOf(tx);
-    return `<tr><td>${esc(tx.date)}</td><td><span class="pill">${esc(typeName(tx.typeId))}</span></td><td>${esc(tx.counterparty || "—")}</td><td class="num">${formatNumber(line.buy)}</td><td class="num">${formatNumber(line.sell)}</td><td class="num">${formatNumber(line.loan)}</td><td class="num">${formatNumber(line.extra)}</td><td class="num ${line.profit < 0 ? "money-neg" : "money-pos"}">${formatNumber(line.profit)}</td><td><div class="actions"><button class="btn soft" type="button" data-action="edit" data-id="${tx.id}">${icon("pencil", 16)} تعديل</button><button class="btn danger" type="button" data-action="ask-delete" data-id="${tx.id}">${icon("trash-2", 16)} حذف</button></div></td></tr>`;
+    return `<tr><td>${esc(tx.date)}</td><td><span class="pill">${esc(typeName(tx.typeId))}</span> <span class="qty-badge">× ${formatCount(txHeads(tx))}</span></td><td>${esc(tx.counterparty || "—")}</td><td class="num">${formatNumber(line.buy)}</td><td class="num">${formatNumber(line.sell)}</td><td class="num">${formatNumber(line.loan)}</td><td class="num">${formatNumber(line.extra)}</td><td class="num ${line.profit < 0 ? "money-neg" : "money-pos"}">${formatNumber(line.profit)}</td><td><div class="actions"><button class="btn soft" type="button" data-action="edit" data-id="${tx.id}">${icon("pencil", 16)} تعديل</button><button class="btn danger" type="button" data-action="ask-delete" data-id="${tx.id}">${icon("trash-2", 16)} حذف</button></div></td></tr>`;
   }).join("");
   return `<div class="stack">
     <div class="page-head"><div><h1>السجلات</h1><p class="note">${formatNumber(rows.length)} عملية · الصافي ${formatMoney(totals.profit)} · السلف ${formatMoney(totals.loans)}</p></div></div>
@@ -1590,7 +1672,7 @@ function recordsHtml() {
       <label class="field">بحث<input id="filter-q" data-filter="q" value="${esc(state.filters.q)}" placeholder="الاسم أو الملاحظة"></label>
     </div>
     <div class="only-mobile">${rows.length ? cards : `<div class="empty panel">ما فيه عمليات بهالتصفية.</div>`}</div>
-    <div class="only-desktop panel"><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الطرف</th><th class="num">شراء</th><th class="num">بيع</th><th class="num">سلف</th><th class="num">إضافي</th><th class="num">الصافي</th><th>إجراءات</th></tr></thead><tbody>${rows.length ? tableRows : `<tr><td colspan="9">ما فيه عمليات بهالتصفية.</td></tr>`}</tbody></table></div></div>
+    <div class="only-desktop panel"><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>النوع والعدد</th><th>الطرف</th><th class="num">شراء</th><th class="num">بيع</th><th class="num">سلف</th><th class="num">إضافي</th><th class="num">الصافي</th><th>إجراءات</th></tr></thead><tbody>${rows.length ? tableRows : `<tr><td colspan="9">ما فيه عمليات بهالتصفية.</td></tr>`}</tbody></table></div></div>
     <div class="danger-zone"><button class="linkish" type="button" data-action="ask-clear">مسح كل السجلات</button></div>
   </div>`;
 }
@@ -1603,7 +1685,7 @@ function selectedTypeId() {
 function formHtml() {
   const selected = state.types.find((type) => String(type.id) === selectedTypeId());
   return `<form class="panel stack" data-form="save">
-    <div class="page-head"><div><h1>${state.editingId ? "تعديل العملية" : "عملية جديدة"}</h1><p class="note">كل سجل يمثل رأساً واحداً.</p></div></div>
+    <div class="page-head"><div><h1>${state.editingId ? "تعديل العملية" : "عملية جديدة"}</h1><p class="note">السجل الواحد يقدر يكون أكثر من رأس. حط عدد الرؤوس في «العدد». أسعار الشراء والبيع والسلف والمصروفات هي إجمالي السجل كله لكل الرؤوس، مو سعر الرأس الواحد.</p></div></div>
     ${state.error ? `<div class="banner error">${esc(state.error)}</div>` : ""}
     <div class="form-grid">
       <label class="field">التاريخ<input id="draft-date" type="date" data-field="date" value="${esc(state.draft.date)}" required></label>
@@ -1612,9 +1694,10 @@ function formHtml() {
         <div class="type-tools"><button class="linkish" type="button" data-action="toggle-type">نوع جديد</button>${selected && !selected.isDefault ? `<button class="linkish" type="button" data-action="delete-type" data-id="${selected.id}">حذف هذا النوع</button>` : ""}</div>
         ${state.addingType ? `<div class="inline"><input id="new-type" data-bind="newType" value="${esc(state.newType)}" placeholder="مثل: حري" aria-label="اسم النوع الجديد"><button class="btn soft" type="button" data-action="add-type">إضافة</button></div>` : ""}
       </div>
+      <label class="field">العدد<span class="hint">عدد الرؤوس في هالعملية</span><input id="draft-count" inputmode="numeric" data-field="count" value="${esc(state.draft.count === undefined || state.draft.count === "" ? "1" : state.draft.count)}" placeholder="1"></label>
       <label class="field span-2">اسم الطرف<span class="hint">البائع أو المشتري</span><input id="draft-party" data-field="counterparty" value="${esc(state.draft.counterparty)}" placeholder="مثال: سعد العتيبي" maxlength="80"></label>
-      <label class="field">سعر الشراء<span class="hint">بالريال</span><input id="draft-buy" inputmode="decimal" data-field="buy" value="${esc(state.draft.buy)}" placeholder="0"></label>
-      <label class="field">سعر البيع<span class="hint">بالريال</span><input id="draft-sell" inputmode="decimal" data-field="sell" value="${esc(state.draft.sell)}" placeholder="0"></label>
+      <label class="field">إجمالي سعر الشراء<span class="hint">لكل الرؤوس في السجل، بالريال</span><input id="draft-buy" inputmode="decimal" data-field="buy" value="${esc(state.draft.buy)}" placeholder="0"></label>
+      <label class="field">إجمالي سعر البيع<span class="hint">لكل الرؤوس في السجل، بالريال</span><input id="draft-sell" inputmode="decimal" data-field="sell" value="${esc(state.draft.sell)}" placeholder="0"></label>
       <label class="field">سلف<span class="hint">تُحسب لحاله وما تنقص الربح</span><input id="draft-loan" inputmode="decimal" data-field="loan" value="${esc(state.draft.loan)}" placeholder="0"></label>
       <label class="field">مصروفات إضافية<span class="hint">مثل العلف أو النقل</span><input id="draft-extra" inputmode="decimal" data-field="extra" value="${esc(state.draft.extra)}" placeholder="0"></label>
       <label class="field span-2">ملاحظات<textarea id="draft-notes" data-field="notes" maxlength="500">${esc(state.draft.notes)}</textarea></label>
@@ -1681,20 +1764,31 @@ function csvCell(value) {
 }
 
 function exportRows() {
-  const headers = ["التاريخ", "النوع", "الطرف", "سعر الشراء", "سعر البيع", "السلف", "مصروفات إضافية", "الإيرادات", "المصروفات", "صافي الربح", "ملاحظات"];
+  const headers = ["التاريخ", "النوع", "العدد", "الطرف", "إجمالي سعر الشراء", "إجمالي سعر البيع", "السلف", "مصروفات إضافية", "الإيرادات", "المصروفات", "صافي الربح", "ملاحظات"];
   const rows = state.transactions.map((tx) => {
     const line = lineOf(tx);
-    return [tx.date, typeName(tx.typeId), tx.counterparty, line.buy, line.sell, line.loan, line.extra, line.revenue, line.expenses, line.profit, tx.notes];
+    return [tx.date, typeName(tx.typeId), txHeads(tx), tx.counterparty, line.buy, line.sell, line.loan, line.extra, line.revenue, line.expenses, line.profit, tx.notes];
   });
   const totals = rows.reduce(
     (sum, row) => {
-      for (let i = 3; i <= 9; i += 1) sum[i] = round2(sum[i] + Number(row[i]));
+      for (let i = 2; i <= 10; i += 1) sum[i] = round2(sum[i] + Number(row[i]));
       return sum;
     },
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   );
-  rows.push(["المجموع", "", "", totals[3], totals[4], totals[5], totals[6], totals[7], totals[8], totals[9], ""]);
+  rows.push(["المجموع", "", totals[2], "", totals[4], totals[5], totals[6], totals[7], totals[8], totals[9], totals[10], ""]);
   return { headers, rows };
+}
+
+function xlsxCol(index) {
+  let name = "";
+  let n = index + 1;
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    name = String.fromCharCode(65 + rem) + name;
+    n = Math.floor((n - 1) / 26);
+  }
+  return name;
 }
 
 function exportCsv() {
@@ -1778,7 +1872,7 @@ function exportXlsx() {
   const all = [headers, ...rows, [], ["صافي الربح = البيع − الشراء − المصروفات الإضافية. السلف غير مخصومة من الربح."]];
   const sheetRows = all.map((row, rowIndex) => {
     const cells = row.map((value, colIndex) => {
-      const ref = `${String.fromCharCode(65 + colIndex)}${rowIndex + 1}`;
+      const ref = `${xlsxCol(colIndex)}${rowIndex + 1}`;
       if (typeof value === "number") return `<c r="${ref}"><v>${value}</v></c>`;
       if (value === "" || value === undefined) return "";
       return `<c r="${ref}" t="inlineStr"><is><t>${xml(value)}</t></is></c>`;
@@ -1809,6 +1903,7 @@ function makeBackup() {
         date: tx.date,
         type: typeName(tx.typeId),
         counterparty: tx.counterparty || "",
+        count: txHeads(tx),
         buyPrice: line.buy,
         sellPrice: line.sell,
         loan: line.loan,
@@ -1818,7 +1913,7 @@ function makeBackup() {
     }),
     herd: {
       opening: state.herd.opening,
-      entries: state.herd.entries.map((entry) => ({ kind: entry.kind, date: entry.date, count: entry.count, note: entry.note || "" })),
+      entries: state.herd.entries.map((entry) => ({ kind: entry.kind, date: entry.date, count: entry.count, note: entry.note || "", type: herdEntryTypeName(entry) })),
     },
   };
 }
@@ -1864,10 +1959,15 @@ function validateBackup(data) {
       if (!entry || !HERD_KINDS.includes(entry.kind) || !isValidDate(String(entry.date))) return "في حركة قطيع بتاريخ أو نوع غير صحيح.";
       const count = Number(entry.count);
       if (!Number.isInteger(count) || count === 0) return "في حركة قطيع بعدد غير صحيح.";
+      if (entry.type !== undefined && entry.type !== null && typeof entry.type !== "string") return "في حركة قطيع بنوع غنم غير مفهوم.";
     }
   }
   for (const tx of data.transactions) {
     if (!tx || typeof tx.type !== "string" || !isValidDate(tx.date)) return "في عملية بتاريخ أو نوع غير صحيح.";
+    if (tx.count !== undefined && tx.count !== null && tx.count !== "") {
+      const heads = Number(tx.count);
+      if (!Number.isInteger(heads) || heads < 1 || heads > 100000) return "في عملية بعدد رؤوس غير صحيح.";
+    }
     for (const key of ["buyPrice", "sellPrice", "loan", "extraExp"]) {
       const amount = Number(tx[key] || 0);
       if (!Number.isFinite(amount) || amount < 0) return "في مبلغ غير صحيح داخل النسخة.";
@@ -1909,6 +2009,7 @@ async function applyRestore(mode) {
         loanHalalas: toHalalas(tx.loan || 0),
         extraHalalas: toHalalas(tx.extraExp || 0),
         notes: String(tx.notes || "").trim(),
+        count: tx.count === undefined || tx.count === null || tx.count === "" ? 1 : Number(tx.count),
       };
       const duplicate = existing.some((item) =>
         item.typeId === record.typeId &&
@@ -1918,18 +2019,19 @@ async function applyRestore(mode) {
         item.sellHalalas === record.sellHalalas &&
         item.loanHalalas === record.loanHalalas &&
         item.extraHalalas === record.extraHalalas &&
-        item.notes === record.notes);
+        item.notes === record.notes &&
+        txHeads(item) === record.count);
       if (duplicate) continue;
       await addRecord("transactions", record);
     }
     if (data.herd && Array.isArray(data.herd.entries)) {
-      const incoming = normalizeHerd({ opening: data.herd.opening, entries: data.herd.entries.map((entry) => ({ ...entry, id: 0 })) });
+      const incoming = normalizeHerd({ opening: data.herd.opening, entries: data.herd.entries.map((entry) => ({ ...entry, id: 0, typeId: entry.type ? byName.get(String(entry.type).trim()) || null : null })) });
       if (mode === "replace") {
         state.herd = incoming;
       } else {
         if (!state.herd.opening) state.herd.opening = incoming.opening;
         for (const entry of incoming.entries) {
-          const same = state.herd.entries.some((item) => item.kind === entry.kind && item.date === entry.date && item.count === entry.count && (item.note || "") === (entry.note || ""));
+          const same = state.herd.entries.some((item) => item.kind === entry.kind && item.date === entry.date && item.count === entry.count && (item.note || "") === (entry.note || "") && herdEntryTypeName(item) === herdEntryTypeName(entry));
           if (same) continue;
           state.herd.entries.push({ ...entry, id: state.herd.nextId });
           state.herd.nextId += 1;
@@ -1985,6 +2087,13 @@ async function saveTransaction() {
     render();
     return;
   }
+  const countText = String(state.draft.count ?? "").trim();
+  const heads = countText === "" ? 1 : parseHerdCount(countText);
+  if (heads === null || heads < 1 || heads > 100000) {
+    state.error = "العدد لازم يكون رقم صحيح من ١ إلى ١٠٠٠٠٠.";
+    render();
+    return;
+  }
   const notes = state.draft.notes.trim();
   if (notes.length > 500) {
     state.error = "الملاحظة طويلة. الحد ٥٠٠ حرف.";
@@ -2000,6 +2109,7 @@ async function saveTransaction() {
     loanHalalas: toHalalas(loan),
     extraHalalas: toHalalas(extra),
     notes,
+    count: heads,
   };
   if (record.counterparty.length > 80) {
     state.error = "اسم الطرف طويل. الحد ٨٠ حرفاً.";
@@ -2342,6 +2452,7 @@ function openEdit(id) {
     loan: line.loan ? String(line.loan) : "",
     extra: line.extra ? String(line.extra) : "",
     notes: tx.notes || "",
+    count: String(txHeads(tx)),
   };
   render();
 }
@@ -2376,8 +2487,8 @@ async function deleteType(id) {
     render();
     return;
   }
-  if (state.transactions.some((tx) => tx.typeId === id)) {
-    state.error = "ما يُحذف النوع وفيه عمليات.";
+  if (state.transactions.some((tx) => tx.typeId === id) || state.herd.entries.some((entry) => entry.typeId === id)) {
+    state.error = "ما يُحذف النوع وفيه عمليات أو حركات قطيع.";
     render();
     return;
   }

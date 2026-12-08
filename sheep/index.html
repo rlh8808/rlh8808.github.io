@@ -558,7 +558,7 @@ td.num, th.num {
   bottom: 0;
   z-index: 20;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
   background: rgba(255, 253, 248, 0.94);
   border-top: 1px solid var(--line);
@@ -630,6 +630,26 @@ td.num, th.num {
 .steps { margin: 0; padding-inline-start: 1.2rem; display: flex; flex-direction: column; gap: 6px; }
 .steps a { color: var(--green); font-weight: 800; }
 .flip-x { transform: scaleX(-1); }
+
+.herd-mini { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.herd-mini .big { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.herd-mini .grow { flex: 1; min-width: 140px; }
+.herd-warn { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--red-soft); color: var(--red); font-weight: 700; }
+.move-list { display: flex; flex-direction: column; gap: 8px; }
+.move-item { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.move-qty { min-width: 54px; text-align: center; font-weight: 800; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.qty-pos { color: var(--green); }
+.qty-neg { color: var(--red); }
+.move-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.move-title { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.move-bal { text-align: end; color: var(--muted); font-size: 0.78rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.move-item .actions { grid-column: 1 / -1; flex-wrap: wrap; }
+.pill.auto { background: var(--blue-soft); color: var(--blue); }
+.pill.birth { background: var(--green-soft); color: var(--green); }
+.pill.death { background: var(--red-soft); color: var(--red); }
+.pill.adjust { background: var(--amber-soft); color: var(--amber); }
+.inline-form { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.inline-form .field { flex: 1; min-width: 140px; }
 
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; }
@@ -793,6 +813,20 @@ async function derivePasscode(password, salt, iterations = PBKDF2_ITERATIONS) {
 
 
 const ICONS = {"layout-dashboard":[["rect",{"width":"7","height":"9","x":"3","y":"3","rx":"1"}],["rect",{"width":"7","height":"5","x":"14","y":"3","rx":"1"}],["rect",{"width":"7","height":"9","x":"14","y":"12","rx":"1"}],["rect",{"width":"7","height":"5","x":"3","y":"16","rx":"1"}]],"clipboard-list":[["rect",{"width":"8","height":"4","x":"8","y":"2","rx":"1","ry":"1"}],["path",{"d":"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"}],["path",{"d":"M12 11h4"}],["path",{"d":"M12 16h4"}],["path",{"d":"M8 11h.01"}],["path",{"d":"M8 16h.01"}]],"plus":[["path",{"d":"M5 12h14"}],["path",{"d":"M12 5v14"}]],"log-out":[["path",{"d":"m16 17 5-5-5-5"}],["path",{"d":"M21 12H9"}],["path",{"d":"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"}]],"key-round":[["path",{"d":"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"}],["circle",{"cx":"16.5","cy":"7.5","r":".5","fill":"currentColor"}]],"download":[["path",{"d":"M12 15V3"}],["path",{"d":"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"}],["path",{"d":"m7 10 5 5 5-5"}]],"pencil":[["path",{"d":"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"}],["path",{"d":"m15 5 4 4"}]],"trash-2":[["path",{"d":"M10 11v6"}],["path",{"d":"M14 11v6"}],["path",{"d":"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"}],["path",{"d":"M3 6h18"}],["path",{"d":"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"}]],"trending-up":[["path",{"d":"M16 7h6v6"}],["path",{"d":"m22 7-8.5 8.5-5-5L2 17"}]],"wallet":[["path",{"d":"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"}],["path",{"d":"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"}]],"hand-coins":[["path",{"d":"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"}],["path",{"d":"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"}],["path",{"d":"m2 16 6 6"}],["circle",{"cx":"16","cy":"9","r":"2.9"}],["circle",{"cx":"6","cy":"5","r":"3"}]],"scale":[["path",{"d":"M12 3v18"}],["path",{"d":"m19 8 3 8a5 5 0 0 1-6 0zV7"}],["path",{"d":"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"}],["path",{"d":"m5 8 3 8a5 5 0 0 1-6 0zV7"}],["path",{"d":"M7 21h10"}]],"arrow-down-to-line":[["path",{"d":"M12 17V3"}],["path",{"d":"m6 11 6 6 6-6"}],["path",{"d":"M19 21H5"}]],"arrow-up-from-line":[["path",{"d":"m18 9-6-6-6 6"}],["path",{"d":"M12 3v14"}],["path",{"d":"M5 21h14"}]],"eye":[["path",{"d":"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"}],["circle",{"cx":"12","cy":"12","r":"3"}]],"eye-off":[["path",{"d":"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"}],["path",{"d":"M14.084 14.158a3 3 0 0 1-4.242-4.242"}],["path",{"d":"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"}],["path",{"d":"m2 2 20 20"}]],"x":[["path",{"d":"M18 6 6 18"}],["path",{"d":"m6 6 12 12"}]],"share-2":[["circle",{"cx":"18","cy":"5","r":"3"}],["circle",{"cx":"6","cy":"12","r":"3"}],["circle",{"cx":"18","cy":"19","r":"3"}],["line",{"x1":"8.59","x2":"15.42","y1":"13.51","y2":"17.49"}],["line",{"x1":"15.41","x2":"8.59","y1":"6.51","y2":"10.49"}]],"upload":[["path",{"d":"M12 3v12"}],["path",{"d":"m17 8-5-5-5 5"}],["path",{"d":"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"}]],"cloud":[["path",{"d":"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9"}]],"cloud-upload":[["path",{"d":"M12 13v8"}],["path",{"d":"M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742"}],["path",{"d":"m9 16 3-3 3 3"}]]};
+Object.assign(ICONS, {
+  "herd": [
+    ["path", { d: "M7 10.5A3 3 0 0 1 10 7.5a3 3 0 0 1 5 0 3 3 0 0 1 3.5 3 3 3 0 0 1-.5 5.5H8.5A3 3 0 0 1 7 10.5z" }],
+    ["path", { d: "M9.5 16v4" }],
+    ["path", { d: "M16 16v4" }],
+    ["path", { d: "M7 11.5H5.2a1.7 1.7 0 0 0-1.7 1.7" }],
+  ],
+  "circle-plus": [["circle", { cx: "12", cy: "12", r: "10" }], ["path", { d: "M8 12h8" }], ["path", { d: "M12 8v8" }]],
+  "circle-minus": [["circle", { cx: "12", cy: "12", r: "10" }], ["path", { d: "M8 12h8" }]],
+  "sliders": [
+    ["path", { d: "M4 21v-7" }], ["path", { d: "M4 10V3" }], ["path", { d: "M12 21v-9" }], ["path", { d: "M12 8V3" }],
+    ["path", { d: "M20 21v-5" }], ["path", { d: "M20 12V3" }], ["path", { d: "M1 14h6" }], ["path", { d: "M9 8h6" }], ["path", { d: "M17 16h6" }],
+  ],
+});
 const DEFAULTS = ["طلي", "رخل", "تيس", "جفرة"];
 const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -804,6 +838,12 @@ const state = {
   today: "",
   types: [],
   transactions: [],
+  herd: { opening: 0, nextId: 1, entries: [] },
+  herdForm: { kind: "birth", sign: "plus", date: "", count: "", note: "" },
+  herdEditingId: null,
+  herdDeleteId: null,
+  herdOpening: "",
+  herdError: "",
   filters: { from: "", to: "", typeId: "", q: "" },
   draft: blankDraft(),
   editingId: null,
@@ -1092,6 +1132,85 @@ async function reloadData() {
   });
   state.lastBackupAt = (await kvGet("lastBackupAt")) || null;
   state.lastCloudAt = (await kvGet("lastCloudAt")) || null;
+  state.herd = normalizeHerd(await kvGet("herd"));
+}
+
+/* ===== القطيع: يتخزن في جدول kv تحت المفتاح herd، بدون تغيير بنية القاعدة ===== */
+const HERD_KINDS = ["birth", "death", "adjust"];
+const HERD_LABELS = { birth: "مواليد", death: "نفوق", adjust: "تعديل", buy: "شراء", sell: "بيع" };
+
+function normalizeHerd(raw) {
+  const out = { opening: 0, nextId: 1, entries: [] };
+  if (!raw || typeof raw !== "object") return out;
+  const opening = Math.trunc(Number(raw.opening));
+  out.opening = Number.isFinite(opening) && opening >= 0 ? opening : 0;
+  let maxId = 0;
+  const list = Array.isArray(raw.entries) ? raw.entries : [];
+  for (const item of list) {
+    if (!item || !HERD_KINDS.includes(item.kind) || !isValidDate(String(item.date))) continue;
+    const count = Math.trunc(Number(item.count));
+    if (!Number.isFinite(count) || count === 0) continue;
+    const id = Number.isFinite(Number(item.id)) ? Number(item.id) : 0;
+    maxId = Math.max(maxId, id);
+    out.entries.push({ id, kind: item.kind, date: String(item.date), count, note: String(item.note || "") });
+  }
+  let next = Math.max(maxId, Number(raw.nextId) || 0) + 1;
+  for (const entry of out.entries) {
+    if (!entry.id || out.entries.some((other) => other !== entry && other.id === entry.id)) {
+      entry.id = next;
+      next += 1;
+    }
+  }
+  out.nextId = next;
+  return out;
+}
+
+async function saveHerd() {
+  await kvSet("herd", state.herd);
+}
+
+function herdSigned(entry) {
+  if (entry.kind === "death") return -Math.abs(entry.count);
+  if (entry.kind === "birth") return Math.abs(entry.count);
+  return entry.count;
+}
+
+function herdMoves() {
+  const moves = [];
+  for (const tx of state.transactions) {
+    if (Number(tx.buyHalalas) > 0) moves.push({ src: "auto", kind: "buy", id: tx.id, date: tx.date, qty: 1, text: `${typeName(tx.typeId)}${tx.counterparty ? ` · ${tx.counterparty}` : ""}`, order: 0 });
+    if (Number(tx.sellHalalas) > 0) moves.push({ src: "auto", kind: "sell", id: tx.id, date: tx.date, qty: -1, text: `${typeName(tx.typeId)}${tx.counterparty ? ` · ${tx.counterparty}` : ""}`, order: 3 });
+  }
+  for (const entry of state.herd.entries) {
+    const qty = herdSigned(entry);
+    moves.push({ src: "manual", kind: entry.kind, id: entry.id, date: entry.date, qty, text: entry.note, order: qty > 0 ? 1 : 2 });
+  }
+  moves.sort((a, b) => (a.date === b.date ? (a.order - b.order) || (a.id - b.id) : a.date < b.date ? -1 : 1));
+  let balance = state.herd.opening;
+  for (const move of moves) {
+    balance += move.qty;
+    move.balance = balance;
+  }
+  return moves;
+}
+
+function herdStats() {
+  let bought = 0;
+  let sold = 0;
+  for (const tx of state.transactions) {
+    if (Number(tx.buyHalalas) > 0) bought += 1;
+    if (Number(tx.sellHalalas) > 0) sold += 1;
+  }
+  let births = 0;
+  let deaths = 0;
+  let adjust = 0;
+  for (const entry of state.herd.entries) {
+    if (entry.kind === "birth") births += Math.abs(entry.count);
+    else if (entry.kind === "death") deaths += Math.abs(entry.count);
+    else adjust += entry.count;
+  }
+  const opening = state.herd.opening;
+  return { opening, bought, sold, births, deaths, adjust, current: opening + bought - sold + births - deaths + adjust };
 }
 
 async function askPersist() {
@@ -1216,6 +1335,7 @@ function appHtml() {
   const tabs = [
     ["dashboard", "لوحة التشغيل", "layout-dashboard"],
     ["records", "السجلات", "clipboard-list"],
+    ["herd", "القطيع", "herd"],
     ["form", state.editingId ? "تعديل" : "عملية جديدة", "plus"],
   ];
   return `<div class="shell shell-pad">
@@ -1238,7 +1358,7 @@ function appHtml() {
     </div>
     ${cloudStatusHtml()}
     ${state.banner ? `<div class="banner${state.bannerError ? " error" : ""}">${esc(state.banner)}</div>` : ""}
-    <main>${state.tab === "dashboard" ? dashboardHtml() : state.tab === "records" ? recordsHtml() : state.tab === "cloud" ? cloudHtml() : formHtml()}</main>
+    <main>${state.tab === "dashboard" ? dashboardHtml() : state.tab === "records" ? recordsHtml() : state.tab === "cloud" ? cloudHtml() : state.tab === "herd" ? herdHtml() : formHtml()}</main>
     <nav class="bottom-nav" aria-label="أقسام الدفتر">${tabs.map(([id, label, name]) => `<button type="button" data-action="tab" data-tab="${id}" class="${state.tab === id ? "active" : ""}">${icon(name)} ${label}</button>`).join("")}</nav>
     ${modalHtml()}
   </div>`;
@@ -1283,6 +1403,7 @@ function dashboardHtml() {
         ${typeRows.map((row) => `<div class="type-row"><div><div class="inline"><span class="pill">${esc(row.type.name)}</span><span class="note">${formatCount(row.bought)} شراء · ${formatCount(row.sold)} بيع</span></div></div><div class="chart-track"><div class="bar ${row.profit < 0 ? "neg" : "pos"}" style="width:${(Math.abs(row.profit) / maxType) * 100}%"></div></div><div class="${row.profit < 0 ? "money-neg" : "money-pos"}">${formatMoney(row.profit)}</div></div>`).join("")}
       </section>
     </div>
+    ${herdMiniHtml()}
     <section class="panel"><h2>آخر العمليات</h2>
       ${recent.length ? `<div class="recent">${recent.map((tx) => {
         const line = lineOf(tx);
@@ -1290,6 +1411,148 @@ function dashboardHtml() {
       }).join("")}</div>` : `<div class="empty">الدفتر فاضي حالياً.</div>`}
     </section>
   </div>`;
+}
+
+function herdMiniHtml() {
+  const s = herdStats();
+  return `<section class="panel herd-mini">
+    <span class="icon-blob blob-green">${icon("herd", 22)}</span>
+    <div class="grow"><div class="note">القطيع الحالي</div><div class="big">${formatCount(s.current)}</div><div class="note">مواليد ${formatCount(s.births)} · نفوق ${formatCount(s.deaths)}</div></div>
+    <button class="btn soft" type="button" data-action="tab" data-tab="herd">${icon("herd", 16)} فتح القطيع</button>
+  </section>`;
+}
+
+function herdHtml() {
+  const s = herdStats();
+  const moves = herdMoves().slice().reverse();
+  const f = state.herdForm;
+  const editing = state.herdEditingId != null;
+  const items = moves.map((move) => {
+    const pos = move.qty > 0;
+    const qtyText = `\u2066${pos ? "+" : "-"}${formatCount(Math.abs(move.qty)).replace(/[\u2066\u2069]/g, "")}\u2069`;
+    const label = HERD_LABELS[move.kind];
+    const pillClass = move.src === "auto" ? "auto" : move.kind;
+    const actions = move.src === "auto"
+      ? `<div class="actions"><button class="btn ghost" type="button" data-action="edit" data-id="${move.id}">${icon("pencil", 16)} فتح العملية</button></div>`
+      : `<div class="actions"><button class="btn soft" type="button" data-action="herd-edit" data-id="${move.id}">${icon("pencil", 16)} تعديل</button><button class="btn danger" type="button" data-action="herd-ask-delete" data-id="${move.id}">${icon("trash-2", 16)} حذف</button></div>`;
+    return `<article class="move-item"><div class="move-qty ${pos ? "qty-pos" : "qty-neg"}">${qtyText}</div><div class="move-body"><div class="move-title"><span class="pill ${pillClass}">${label}</span>${move.src === "auto" ? `<span class="note">تلقائي من السجلات</span>` : ""}<span class="note">${esc(formatDate(move.date))}</span></div>${move.text ? `<div>${esc(move.text)}</div>` : ""}</div><div class="move-bal">الرصيد<br>${formatCount(move.balance)}</div>${actions}</article>`;
+  }).join("");
+  const adjustText = s.adjust ? ` ${s.adjust > 0 ? "+" : "−"} ${formatCount(Math.abs(s.adjust))} تعديلات` : "";
+  return `<div class="stack">
+    <div class="page-head"><div><h1>القطيع</h1><p class="note">عدد الغنم الموجودة عندك الحين، ويتحدث مع الشراء والبيع لحاله.</p></div>
+      <button class="btn ghost" type="button" data-action="herd-csv">${icon("download")} <span>تصدير حركة القطيع</span></button></div>
+    <section class="stats">
+      <article class="stat emphasis${s.current < 0 ? " loss" : ""}"><div class="stat-top">القطيع الحالي<span class="icon-blob blob-on-dark">${icon("herd")}</span></div><b>${formatCount(s.current)}</b></article>
+      ${stat("الرصيد الافتتاحي", formatCount(s.opening), "scale", "blob-amber")}
+      ${stat("مشتراة", formatCount(s.bought), "arrow-down-to-line", "blob-blue")}
+      ${stat("مباعة", formatCount(s.sold), "arrow-up-from-line", "blob-green")}
+      ${stat("مواليد", formatCount(s.births), "circle-plus", "blob-green")}
+      ${stat("نفوق", formatCount(s.deaths), "circle-minus", "blob-red")}
+      <p class="formula">القطيع الحالي = الافتتاحي ${formatCount(s.opening)} + المشتراة ${formatCount(s.bought)} − المباعة ${formatCount(s.sold)} + المواليد ${formatCount(s.births)} − النفوق ${formatCount(s.deaths)}${adjustText}. الشراء والبيع يُحسبون من السجلات: كل عملية فيها سعر شراء تعني رأس داخل، وكل عملية فيها سعر بيع تعني رأس طالع.</p>
+    </section>
+    ${s.current < 0 ? `<p class="herd-warn">العدد طلع بالسالب. غالباً تحتاج تحط الرصيد الافتتاحي (كم رأس كانت عندك قبل أول عملية مسجلة).</p>` : ""}
+    <section class="panel"><h2>${icon("scale")} الرصيد الافتتاحي</h2>
+      <form class="inline-form" data-form="herd-opening">
+        <label class="field">كم رأس كانت عندك قبل بدء الدفتر؟<input id="herd-opening" inputmode="numeric" data-herd-opening="1" value="${esc(state.herdOpening)}" placeholder="0"></label>
+        <button class="btn primary" type="submit">حفظ الرصيد</button>
+      </form>
+    </section>
+    <form class="panel stack" data-form="herd" id="herd-form">
+      <h2>${icon(editing ? "pencil" : "plus")} ${editing ? "تعديل حركة" : "إضافة حركة"}</h2>
+      ${state.herdError ? `<div class="banner error">${esc(state.herdError)}</div>` : ""}
+      <div class="form-grid">
+        <label class="field">النوع<select id="herd-kind" data-herd="kind"><option value="birth" ${f.kind === "birth" ? "selected" : ""}>مواليد</option><option value="death" ${f.kind === "death" ? "selected" : ""}>نفوق</option><option value="adjust" ${f.kind === "adjust" ? "selected" : ""}>تعديل / أخرى</option></select></label>
+        <label class="field">التاريخ<input id="herd-date" type="date" data-herd="date" value="${esc(f.date)}" required></label>
+        ${f.kind === "adjust" ? `<label class="field">الاتجاه<select id="herd-sign" data-herd="sign"><option value="plus" ${f.sign === "plus" ? "selected" : ""}>زيادة (+)</option><option value="minus" ${f.sign === "minus" ? "selected" : ""}>نقص (−)</option></select></label>` : ""}
+        <label class="field">العدد<input id="herd-count" inputmode="numeric" data-herd="count" value="${esc(f.count)}" placeholder="مثال: ٣" required></label>
+        <label class="field span-2">ملاحظة<span class="hint">اختياري${f.kind === "adjust" ? "، ويفضل تكتب سبب التعديل" : ""}</span><input id="herd-note" data-herd="note" value="${esc(f.note)}" maxlength="200" placeholder="مثل: ولادت رخل، أو هدية، أو ضاعت"></label>
+      </div>
+      <div class="row-actions">
+        <button class="btn primary" type="submit">${editing ? "حفظ التعديل" : "حفظ الحركة"}</button>
+        ${editing ? `<button class="btn ghost" type="button" data-action="herd-cancel">إلغاء التعديل</button>` : ""}
+      </div>
+    </form>
+    <section class="panel"><h2>سجل حركة القطيع</h2>
+      ${moves.length ? `<div class="move-list">${items}</div>` : `<div class="empty">ما فيه حركات بعد. أضف عملية شراء أو بيع، أو سجّل مواليد أو نفوق.</div>`}
+    </section>
+  </div>`;
+}
+
+function herdBlankForm() {
+  return { kind: "birth", sign: "plus", date: state.today, count: "", note: "" };
+}
+
+function parseHerdCount(value) {
+  const raw = normalizeSecret(String(value ?? "")).replace(/[,\s٬،]/g, "");
+  if (!/^\d+$/.test(raw)) return null;
+  const n = Number(raw);
+  return Number.isSafeInteger(n) ? n : null;
+}
+
+async function saveHerdOpening() {
+  const text = String(state.herdOpening ?? "").trim();
+  const n = text === "" ? 0 : parseHerdCount(text);
+  if (n === null || n > 1000000) {
+    flash("الرصيد الافتتاحي لازم يكون رقم صحيح من صفر إلى مليون.", true);
+    return;
+  }
+  state.herd.opening = n;
+  await saveHerd();
+  state.herdOpening = n ? String(n) : "";
+  flash("تم حفظ الرصيد الافتتاحي.");
+  scheduleCloudSync();
+}
+
+async function saveHerdEntry() {
+  const f = state.herdForm;
+  state.herdError = "";
+  const n = parseHerdCount(f.count);
+  if (!HERD_KINDS.includes(f.kind)) state.herdError = "اختر نوع الحركة.";
+  else if (!isValidDate(f.date)) state.herdError = "التاريخ غير صحيح.";
+  else if (n === null || n < 1 || n > 100000) state.herdError = "العدد لازم يكون رقم صحيح من ١ فوق.";
+  else if (f.note.trim().length > 200) state.herdError = "الملاحظة طويلة. الحد ٢٠٠ حرف.";
+  if (state.herdError) {
+    render();
+    return;
+  }
+  const count = f.kind === "adjust" && f.sign === "minus" ? -n : n;
+  const entry = { kind: f.kind, date: f.date, count, note: f.note.trim() };
+  if (state.herdEditingId != null) {
+    const old = state.herd.entries.find((item) => item.id === state.herdEditingId);
+    if (old) Object.assign(old, entry);
+  } else {
+    state.herd.entries.push({ id: state.herd.nextId, ...entry });
+    state.herd.nextId += 1;
+  }
+  await saveHerd();
+  const edited = state.herdEditingId != null;
+  state.herdEditingId = null;
+  state.herdForm = herdBlankForm();
+  flash(edited ? "تم تعديل الحركة." : "تم حفظ الحركة.");
+  scheduleCloudSync();
+}
+
+function openHerdEdit(id) {
+  const entry = state.herd.entries.find((item) => item.id === id);
+  if (!entry) return;
+  state.herdEditingId = id;
+  state.herdError = "";
+  state.herdForm = { kind: entry.kind, sign: entry.count < 0 ? "minus" : "plus", date: entry.date, count: String(Math.abs(entry.count)), note: entry.note || "" };
+  state.tab = "herd";
+  render();
+  const form = document.getElementById("herd-form");
+  if (form && form.scrollIntoView) form.scrollIntoView({ block: "start" });
+}
+
+function exportHerdCsv() {
+  const moves = herdMoves();
+  const rows = [["التاريخ", "النوع", "المصدر", "العدد", "الرصيد بعد الحركة", "ملاحظة"]];
+  for (const move of moves) rows.push([move.date, HERD_LABELS[move.kind], move.src === "auto" ? "تلقائي من السجلات" : "يدوي", move.qty, move.balance, move.text || ""]);
+  const s = herdStats();
+  rows.push([]);
+  rows.push(["الرصيد الافتتاحي", "", "", s.opening, "", ""]);
+  rows.push(["القطيع الحالي", "", "", s.current, "", ""]);
+  downloadBlob(new Blob([`\uFEFF${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}`], { type: "text/csv;charset=utf-8" }), `حركة_القطيع_${state.today}.csv`);
 }
 
 function stat(label, value, name, blob) {
@@ -1368,6 +1631,11 @@ function modalHtml() {
     const tx = state.transactions.find((item) => item.id === state.deleteId);
     return modalShell("حذف العملية", `<p>حذف عملية ${esc(tx ? typeName(tx.typeId) : "")} بتاريخ ${esc(tx ? formatDate(tx.date) : "")}؟ ما تقدر ترجعها إلا من النسخة الاحتياطية.</p><div class="modal-actions"><button class="btn ghost" type="button" data-action="close-modal">إلغاء</button><button class="btn danger" type="button" data-action="confirm-delete">حذف</button></div>`);
   }
+  if (state.modal === "herd-delete") {
+    const entry = state.herd.entries.find((item) => item.id === state.herdDeleteId);
+    const desc = entry ? `${HERD_LABELS[entry.kind]} (${formatCount(Math.abs(entry.count))}) بتاريخ ${formatDate(entry.date)}` : "";
+    return modalShell("حذف حركة القطيع", `<p>حذف حركة ${esc(desc)}؟ العدد الحالي يتغير بعد الحذف.</p><div class="modal-actions"><button class="btn ghost" type="button" data-action="close-modal">إلغاء</button><button class="btn danger" type="button" data-action="herd-confirm-delete">حذف</button></div>`);
+  }
   if (state.modal === "clear") {
     return modalShell("مسح كل السجلات", `<p>هذا يمسح كل العمليات من هذا الجهاز. اكتب كلمة مسح للتأكيد.</p><label class="field">التأكيد<input id="clear-word" data-bind="clearWord" value="${esc(state.clearWord)}" placeholder="مسح"></label><div class="modal-actions"><button class="btn ghost" type="button" data-action="close-modal">إلغاء</button><button class="btn danger" type="button" data-action="confirm-clear" ${state.clearWord.trim() === "مسح" ? "" : "disabled"}>مسح الكل</button></div>`);
   }
@@ -1386,7 +1654,7 @@ function modalHtml() {
   }
   if (state.modal === "restore" && state.restorePayload) {
     const count = state.restorePayload.transactions.length;
-    return modalShell("استرجاع النسخة", `${state.restoreHint ? `<p>${esc(state.restoreHint)}</p>` : ""}<p>في الملف ${formatCount(count)} عملية. الدمج يضيف الجديد على الدفتر. الاستبدال يمسح العمليات الحالية ويحط مكانها اللي في الملف.</p><div class="choice"><button class="btn primary" type="button" data-action="do-restore" data-mode="merge">دمج مع الموجود</button><button class="btn danger" type="button" data-action="do-restore" data-mode="replace">استبدال الدفتر</button><button class="btn ghost" type="button" data-action="close-modal">إلغاء</button></div>`);
+    return modalShell("استرجاع النسخة", `${state.restoreHint ? `<p>${esc(state.restoreHint)}</p>` : ""}<p>في الملف ${formatCount(count)} عملية${state.restorePayload.herd && Array.isArray(state.restorePayload.herd.entries) ? ` و${formatCount(state.restorePayload.herd.entries.length)} حركة قطيع` : ""}. الدمج يضيف الجديد على الدفتر. الاستبدال يمسح العمليات الحالية ويحط مكانها اللي في الملف.</p><div class="choice"><button class="btn primary" type="button" data-action="do-restore" data-mode="merge">دمج مع الموجود</button><button class="btn danger" type="button" data-action="do-restore" data-mode="replace">استبدال الدفتر</button><button class="btn ghost" type="button" data-action="close-modal">إلغاء</button></div>`);
   }
   return "";
 }
@@ -1548,6 +1816,10 @@ function makeBackup() {
         notes: tx.notes || "",
       };
     }),
+    herd: {
+      opening: state.herd.opening,
+      entries: state.herd.entries.map((entry) => ({ kind: entry.kind, date: entry.date, count: entry.count, note: entry.note || "" })),
+    },
   };
 }
 
@@ -1582,6 +1854,17 @@ function validateBackup(data) {
   if (!Array.isArray(data.types) || !Array.isArray(data.transactions)) return "النسخة ناقصة.";
   for (const type of data.types) {
     if (!type || typeof type.name !== "string" || type.name.trim().length < 2) return "في نوع غنم غير مفهوم داخل النسخة.";
+  }
+  if (data.herd !== undefined && data.herd !== null) {
+    const herd = data.herd;
+    if (typeof herd !== "object" || !Array.isArray(herd.entries)) return "بيانات القطيع في النسخة غير مفهومة.";
+    const opening = Number(herd.opening || 0);
+    if (!Number.isInteger(opening) || opening < 0) return "الرصيد الافتتاحي للقطيع في النسخة غير صحيح.";
+    for (const entry of herd.entries) {
+      if (!entry || !HERD_KINDS.includes(entry.kind) || !isValidDate(String(entry.date))) return "في حركة قطيع بتاريخ أو نوع غير صحيح.";
+      const count = Number(entry.count);
+      if (!Number.isInteger(count) || count === 0) return "في حركة قطيع بعدد غير صحيح.";
+    }
   }
   for (const tx of data.transactions) {
     if (!tx || typeof tx.type !== "string" || !isValidDate(tx.date)) return "في عملية بتاريخ أو نوع غير صحيح.";
@@ -1639,7 +1922,24 @@ async function applyRestore(mode) {
       if (duplicate) continue;
       await addRecord("transactions", record);
     }
+    if (data.herd && Array.isArray(data.herd.entries)) {
+      const incoming = normalizeHerd({ opening: data.herd.opening, entries: data.herd.entries.map((entry) => ({ ...entry, id: 0 })) });
+      if (mode === "replace") {
+        state.herd = incoming;
+      } else {
+        if (!state.herd.opening) state.herd.opening = incoming.opening;
+        for (const entry of incoming.entries) {
+          const same = state.herd.entries.some((item) => item.kind === entry.kind && item.date === entry.date && item.count === entry.count && (item.note || "") === (entry.note || ""));
+          if (same) continue;
+          state.herd.entries.push({ ...entry, id: state.herd.nextId });
+          state.herd.nextId += 1;
+        }
+      }
+      await saveHerd();
+    }
     await reloadData();
+    state.herdOpening = state.herd.opening ? String(state.herd.opening) : "";
+    state.herdEditingId = null;
     state.modal = null;
     state.restorePayload = null;
     state.restoreHint = "";
@@ -1843,6 +2143,8 @@ document.addEventListener("input", (event) => {
   }
   if (el.dataset.field && el.dataset.field in state.draft) state.draft[el.dataset.field] = el.value;
   if (el.dataset.cloud && el.dataset.cloud in state.cloudForm) state.cloudForm[el.dataset.cloud] = el.value;
+  if (el.dataset.herd && el.dataset.herd in state.herdForm) state.herdForm[el.dataset.herd] = el.value;
+  if (el.dataset.herdOpening) state.herdOpening = el.value;
   if (el.dataset.change && el.dataset.change in state.change) state.change[el.dataset.change] = el.value;
   if (el.dataset.filter && el.dataset.filter in state.filters) {
     state.filters[el.dataset.filter] = el.value;
@@ -1855,6 +2157,10 @@ document.addEventListener("change", (event) => {
   if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement)) return;
   if (el.dataset.field && el.dataset.field in state.draft) state.draft[el.dataset.field] = el.value;
   if (el.dataset.cloud && el.dataset.cloud in state.cloudForm) state.cloudForm[el.dataset.cloud] = el.value;
+  if (el.dataset.herd && el.dataset.herd in state.herdForm) {
+    state.herdForm[el.dataset.herd] = el.value;
+    if (el.dataset.herd === "kind") render();
+  }
   if (el.id === "cloud-pick") state.cloudPick = el.value;
   if (el.id === "restore-file" && el.files && el.files[0]) {
     const file = el.files[0];
@@ -1869,6 +2175,8 @@ document.addEventListener("submit", (event) => {
   event.preventDefault();
   if (form.dataset.form === "auth") submitAuth();
   if (form.dataset.form === "save") saveTransaction();
+  if (form.dataset.form === "herd") saveHerdEntry();
+  if (form.dataset.form === "herd-opening") saveHerdOpening();
   if (form.dataset.form === "change") changeCode();
   if (form.dataset.form === "cloud") saveGithubSettings();
 });
@@ -1902,6 +2210,12 @@ document.addEventListener("click", (event) => {
   if (action === "tab") {
     state.tab = button.dataset.tab || "dashboard";
     if (state.tab !== "form") state.editingId = null;
+    if (state.tab !== "herd") state.herdEditingId = null;
+    if (state.tab === "herd" && state.herdEditingId == null) {
+      state.herdForm = herdBlankForm();
+      state.herdError = "";
+      state.herdOpening = state.herd.opening ? String(state.herd.opening) : "";
+    }
     state.error = "";
     render();
     return;
@@ -1932,6 +2246,31 @@ document.addEventListener("click", (event) => {
     return;
   }
   if (action === "csv") exportCsv();
+  if (action === "herd-csv") exportHerdCsv();
+  if (action === "herd-edit") openHerdEdit(Number(button.dataset.id));
+  if (action === "herd-ask-delete") {
+    state.herdDeleteId = Number(button.dataset.id);
+    state.modal = "herd-delete";
+    render();
+  }
+  if (action === "herd-confirm-delete") {
+    state.herd.entries = state.herd.entries.filter((item) => item.id !== state.herdDeleteId);
+    if (state.herdEditingId === state.herdDeleteId) {
+      state.herdEditingId = null;
+      state.herdForm = herdBlankForm();
+    }
+    saveHerd().then(() => {
+      state.modal = null;
+      flash("تم حذف الحركة.");
+      scheduleCloudSync();
+    });
+  }
+  if (action === "herd-cancel") {
+    state.herdEditingId = null;
+    state.herdForm = herdBlankForm();
+    state.herdError = "";
+    render();
+  }
   if (action === "xlsx") exportXlsx();
   if (action === "edit") openEdit(Number(button.dataset.id));
   if (action === "ask-delete") {
@@ -2484,9 +2823,11 @@ async function loadGithubConfig() {
 async function boot() {
   state.today = riyadhToday();
   state.draft = blankDraft(state.today);
+  state.herdForm = herdBlankForm();
   try {
     await ensureDefaults();
     await reloadData();
+    state.herdOpening = state.herd.opening ? String(state.herd.opening) : "";
     await loadGithubConfig();
     const passcode = await kvGet("passcode");
     if (await hasSession()) state.mode = "app";
